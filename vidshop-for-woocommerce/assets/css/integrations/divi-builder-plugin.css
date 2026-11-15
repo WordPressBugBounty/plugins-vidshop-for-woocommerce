@@ -1,0 +1,10 @@
+/* Divi Builder plugin only: undo the parts of its "#et-boc .et-l" reset that feeds get from inheritance or browser defaults. */
+/* Two ids outrank Divi's one; the scoped feed rules (".vsfw-page" + two ids + classes) still outrank these. */
+#et-boc#et-boc .et-l .vsfw-videos-wrapper * {
+	letter-spacing: inherit;
+}
+
+#et-boc#et-boc .et-l .vsfw-videos-wrapper :is(h1, h2, h3, h4, h5, h6) {
+	padding-bottom: 0;
+	line-height: inherit;
+}

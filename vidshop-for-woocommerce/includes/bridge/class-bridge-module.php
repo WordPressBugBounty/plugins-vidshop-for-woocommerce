@@ -1,6 +1,6 @@
 <?php
 /**
- * WPCreatix Bridge wiring: feature counters and the server-rendered newsletter card and data sharing panel.
+ * WPCreatix Bridge wiring: feature counters and the server-rendered newsletter card.
  *
  * @package vidshop-for-woocommerce
  */
@@ -24,7 +24,7 @@ class Bridge_Module {
 	const SLUG = 'vidshop-for-woocommerce';
 
 	/**
-	 * Id of the hidden holder the admin app adopts the newsletter card and panel from.
+	 * Id of the hidden holder the admin app adopts the newsletter card from.
 	 *
 	 * @var string
 	 */
@@ -71,14 +71,13 @@ class Bridge_Module {
 	}
 
 	/**
-	 * Print the newsletter card and the data sharing panel in a hidden holder for the admin app to move into place.
+	 * Print the newsletter card in a hidden holder for the admin app to move into place.
 	 *
 	 * @return void
 	 */
 	public static function render_park() {
 		echo '<div id="' . esc_attr( self::PARK_ID ) . '" hidden>';
 		do_action( 'wpcreatix_bridge_client_newsletter', self::SLUG );
-		do_action( 'wpcreatix_bridge_client_settings', self::SLUG );
 		echo '</div>';
 	}
 

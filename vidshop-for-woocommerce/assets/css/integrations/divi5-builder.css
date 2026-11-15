@@ -1,0 +1,80 @@
+/* VidShop video feed module: builder-only cards, bar and preview frame. */
+/* :is(#et-boc, body) beats the Divi Builder plugin's "#et-boc .et-l div" reset; body covers the theme. */
+:is(#et-boc, body) .vsfw_feed div.vsfw-divi-placeholder {
+	box-sizing: border-box;
+	padding: 32px 24px;
+	border: 2px dashed #c3c4c7;
+	border-radius: 12px;
+	background: #f6f7f7;
+	color: #1d2327;
+	text-align: center;
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+:is(#et-boc, body) .vsfw_feed p.vsfw-divi-placeholder__title {
+	margin: 0;
+	padding: 0;
+	font-size: 17px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+:is(#et-boc, body) .vsfw_feed p.vsfw-divi-placeholder__text {
+	margin: 6px 0 0;
+	padding: 0;
+	color: #50575e;
+}
+
+:is(#et-boc, body) .vsfw_feed a.vsfw-divi-placeholder__link {
+	display: inline-block;
+	margin-top: 16px;
+	padding: 10px 18px;
+	border-radius: 8px;
+	background: #1e40af;
+	color: #fff;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+:is(#et-boc, body) .vsfw_feed a.vsfw-divi-placeholder__link:hover,
+:is(#et-boc, body) .vsfw_feed a.vsfw-divi-placeholder__link:focus {
+	background: #1e3a8a;
+	color: #fff;
+}
+
+:is(#et-boc, body) .vsfw_feed a.vsfw-divi-placeholder__link:focus-visible,
+:is(#et-boc, body) .vsfw_feed a.vsfw-divi-link:focus-visible {
+	outline: 2px solid #1e40af;
+	outline-offset: 2px;
+}
+
+:is(#et-boc, body) .vsfw_feed div.vsfw-divi-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	align-items: center;
+	justify-content: space-between;
+	margin: 0 0 8px;
+	padding: 6px 10px;
+	border-radius: 6px;
+	background: #f0f0f1;
+	color: #50575e;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+:is(#et-boc, body) .vsfw_feed div.vsfw-divi-toolbar a.vsfw-divi-link {
+	color: #1e40af;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+/* Live preview frame; clicks go to Divi so the module stays selectable. */
+:is(#et-boc, body) .vsfw_feed iframe.vsfw-divi-frame {
+	display: block;
+	width: 100%;
+	height: 420px;
+	border: 0;
+	pointer-events: none;
+}

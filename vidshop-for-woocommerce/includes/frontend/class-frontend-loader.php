@@ -9,6 +9,7 @@ namespace VSFW\Frontend;
 
 use VSFW\Interfaces\Settings;
 use VSFW\Models\Storefront_Model;
+use VSFW\Product_Videos\Video_Lookup;
 
 /**
  * Frontend loader class with dependency injection.
@@ -56,28 +57,7 @@ class Frontend_Loader {
 	 */
 	public function render_video_shortcode( $atts ) {
 		$atts = shortcode_atts(
-			apply_filters(
-				'vsfw_video_shortcode_atts',
-				array(
-					'videos'                    => '',
-					'type'                      => 'grid',
-					'color-schema'              => '#1e40af',
-					'id'                        => '',
-					'play-on-hover'             => 'yes',
-					'add-to-cart-action'        => 'modal',
-					'auto-open-product-details' => 'no',
-					'post-add-to-cart-action'   => 'open_cart',
-					'post-add-to-cart-url'      => '',
-					'autoplay'                  => 'no',
-					'loop'                      => 'no',
-					'show-views'                => 'yes',
-					'show-likes'                => 'yes',
-					'orderby'                   => 'date',
-					'order'                     => 'desc',
-					'tags'                      => '',
-					'tags-operator'             => 'OR',
-				)
-			),
+			apply_filters( 'vsfw_video_shortcode_atts', Video_Feed::default_atts() ),
 			$atts,
 			'vsfw-videos'
 		);
@@ -121,8 +101,20 @@ class Frontend_Loader {
 			$atts['tags-operator'] = 'OR';
 		}
 
+		$ids = 'all' === $atts['videos'] ? null : explode( ',', $atts['videos'] );
+
+		// product="current" or product="123": only that product's videos, intersected with videos="...".
+		$product_id = 0;
+		if ( '' !== trim( (string) $atts['product'] ) ) {
+			$product_id = Video_Lookup::resolve_product_attr( $atts['product'] );
+			$ids        = $this->product_video_ids( $product_id, $ids );
+
+			if ( empty( $ids ) ) {
+				return '';
+			}
+		}
+
 		$shortcode_id       = uniqid( 'vsfw-videos-' );
-		$ids                = 'all' === $atts['videos'] ? null : explode( ',', $atts['videos'] );
 		$videos             = $this->get_videos( $ids, $atts['orderby'], $atts['order'], $atts['tags'], $atts['tags-operator'] );
 		$type               = $atts['type'];
 		$color_schema       = $atts['color-schema'];
@@ -136,45 +128,53 @@ class Frontend_Loader {
 		$show_views         = $atts['show-views'];
 		$show_likes         = $atts['show-likes'];
 
-		// Check if the script is already enqueued.
-		wp_enqueue_script( 'vsfw-frontend' );
-		wp_enqueue_style( 'vsfw-frontend' );
-
-		// Allow developers to add custom scripts/styles if needed.
-		do_action( 'vsfw_enqueue_additional_frontend_assets' );
+		Video_Feed::enqueue_assets();
 
 		// Embed shortcode data directly in DOM for theme compatibility.
-		$shortcode_data = wp_json_encode(
-			apply_filters(
-				'vsfw_shortcode_data',
-				array(
-					'videos'                    => $videos,
-					'layout'                    => $type,
-					'color_schema'              => $color_schema,
-					'play_on_hover'             => $play_on_hover,
-					'add_to_cart_action'        => $add_to_cart_action,
-					'auto_open_product_details' => $auto_open_details,
-					'post_add_to_cart_action'   => $post_add_action,
-					'post_add_to_cart_url'      => $post_add_url,
-					'autoplay'                  => $autoplay,
-					'loop'                      => $loop,
-					'show_views'                => $show_views,
-					'show_likes'                => $show_likes,
-					// Stable id of the saved Storefront (0 for legacy attribute shortcodes).
-					// Used to scope per-storefront analytics; harmless before that lands.
-					'storefront_id'             => $storefront_id,
-				),
-				$atts
-			)
+		$shortcode_data = apply_filters(
+			'vsfw_shortcode_data',
+			array(
+				'videos'                    => $videos,
+				'layout'                    => $type,
+				'color_schema'              => $color_schema,
+				'play_on_hover'             => $play_on_hover,
+				'add_to_cart_action'        => $add_to_cart_action,
+				'auto_open_product_details' => $auto_open_details,
+				'post_add_to_cart_action'   => $post_add_action,
+				'post_add_to_cart_url'      => $post_add_url,
+				'autoplay'                  => $autoplay,
+				'loop'                      => $loop,
+				'show_views'                => $show_views,
+				'show_likes'                => $show_likes,
+				// Stable id of the saved Storefront (0 for legacy attribute shortcodes).
+				// Used to scope per-storefront analytics; harmless before that lands.
+				'storefront_id'             => $storefront_id,
+				// Product the feed is limited to (0 when no product attribute).
+				'product_id'                => $product_id,
+			),
+			$atts
 		);
 
-		return sprintf(
-			'<div class="vsfw-videos-wrapper" id="%s">
-				<script type="application/json" class="vsfw-shortcode-data">%s</script>
-			</div>',
-			esc_attr( $shortcode_id ),
-			$shortcode_data
-		);
+		return Video_Feed::wrapper_html( $shortcode_id, $shortcode_data );
+	}
+
+	/**
+	 * Ordered video ids for the shortcode's product attribute.
+	 *
+	 * @param int        $product_id Resolved product id (0 when none).
+	 * @param array|null $ids        Ids from videos="...", or null for all.
+	 * @return int[]
+	 */
+	protected function product_video_ids( $product_id, $ids ) {
+		$product_ids = Video_Lookup::video_ids( $product_id );
+		$requested   = array_filter( array_map( 'absint', (array) $ids ) );
+
+		if ( empty( $requested ) ) {
+			return $product_ids;
+		}
+
+		// Keep the order given in videos="...".
+		return array_values( array_intersect( $requested, $product_ids ) );
 	}
 
 	/**
@@ -269,35 +269,15 @@ class Frontend_Loader {
 	/**
 	 * Get videos.
 	 *
-	 * @param array|null $ids    Optional explicit video ids.
-	 * @param string     $orderby Order by field.
-	 * @param string     $order   Order direction.
+	 * @param array|null   $ids           Optional explicit video ids.
+	 * @param string       $orderby       Order by field.
+	 * @param string       $order         Order direction.
+	 * @param string|array $tags          Optional tag ids.
+	 * @param string       $tags_operator AND or OR.
+	 * @return array
 	 */
 	public function get_videos( $ids, $orderby = 'date', $order = 'desc', $tags = '', $tags_operator = 'OR' ) {
-		$path   = '/vsfw/v1/videos';
-		$params = array(
-			'per_page' => 100,
-			'frontend' => true,
-			'status'   => 'published',
-			'orderby'  => $orderby,
-			'order'    => $order,
-		);
-
-		if ( $ids ) {
-			$params['ids'] = implode( ',', $ids );
-		}
-
-		if ( ! empty( $tags ) ) {
-			$params['tags']          = is_array( $tags ) ? implode( ',', $tags ) : $tags;
-			$params['tags_operator'] = strtoupper( $tags_operator ) === 'AND' ? 'AND' : 'OR';
-		}
-
-		$request = new \WP_REST_Request( 'GET', $path );
-		$request->set_query_params( $params );
-		$response      = rest_do_request( $request );
-		$response_data = ( $response instanceof \WP_REST_Response ) ? $response->get_data() : array();
-
-		return $response_data['data'] ?? array();
+		return Video_Feed::get_videos( $ids, $orderby, $order, $tags, $tags_operator );
 	}
 
 	/**

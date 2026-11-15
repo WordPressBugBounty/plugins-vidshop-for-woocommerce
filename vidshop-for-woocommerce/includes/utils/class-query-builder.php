@@ -9,6 +9,8 @@ namespace VSFW\Utils;
 
 use VSFW\Abstracts\Model;
 use VSFW\Utils\Paginator;
+use VSFW\Utils\Relations\Belongs_To;
+use VSFW\Utils\Relations\Belongs_To_Many;
 
 /**
  * Query Builder class
@@ -1093,6 +1095,11 @@ class Query_Builder {
 				continue;
 			}
 
+			// Many-to-many and belongs-to load once for all models instead of once per model.
+			if ( $this->load_batched( $models, $relation ) ) {
+				continue;
+			}
+
 			// Load the relation for each model
 			foreach ( $models as $model ) {
 				// Get the relation instance
@@ -1116,5 +1123,46 @@ class Query_Builder {
 				$model->set_relation( $relation, $related );
 			}
 		}
+	}
+
+	/**
+	 * Eager load a many-to-many or belongs-to relation for all models in one batch.
+	 *
+	 * @param Model[] $models   Loaded models.
+	 * @param string  $relation Relation method name.
+	 * @return bool True when the relation was set on every model, false to fall back.
+	 */
+	protected function load_batched( array $models, $relation ) {
+		$relation_obj = $models[0]->$relation();
+
+		if ( ! $relation_obj instanceof Belongs_To_Many && ! $relation_obj instanceof Belongs_To ) {
+			return false;
+		}
+
+		if ( isset( $this->with_relations[ $relation ]['columns'] ) ) {
+			$relation_obj->select( $this->with_relations[ $relation ]['columns'] );
+		}
+
+		$grouped = $relation_obj->get_for_parents( $models );
+
+		if ( null === $grouped ) {
+			return false;
+		}
+
+		$map = isset( $this->with_relations[ $relation ]['map'] ) && is_callable( $this->with_relations[ $relation ]['map'] )
+			? $this->with_relations[ $relation ]['map']
+			: null;
+
+		foreach ( $models as $index => $model ) {
+			$related = $grouped[ $index ];
+
+			if ( $map ) {
+				$related = call_user_func( $map, $related );
+			}
+
+			$model->set_relation( $relation, $related );
+		}
+
+		return true;
 	}
 }

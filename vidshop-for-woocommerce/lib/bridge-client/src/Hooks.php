@@ -1,6 +1,6 @@
 <?php
 /**
- * WordPress wiring of the booted client: cron, admin load, opt-in screen, notice, panels, assets, ajax and the public actions.
+ * WordPress wiring of the booted client: cron, admin load, opt-in screen, notice, Plugins screen sharing link, assets, ajax and the public actions.
  *
  * @package WPCreatix\BridgeClient
  */
@@ -10,7 +10,8 @@ namespace WPCreatix\BridgeClient;
 use WPCreatix\BridgeClient\Consent\Ajax;
 use WPCreatix\BridgeClient\Consent\OptinNotice;
 use WPCreatix\BridgeClient\Consent\OptinScreen;
-use WPCreatix\BridgeClient\Consent\Settings;
+use WPCreatix\BridgeClient\Consent\Sharing\Dialog;
+use WPCreatix\BridgeClient\Consent\Sharing\Link;
 use WPCreatix\BridgeClient\Events\Custom;
 use WPCreatix\BridgeClient\Feedback\Deactivation;
 use WPCreatix\BridgeClient\Newsletter\Box;
@@ -70,7 +71,11 @@ final class Hooks {
 		add_action( 'all_admin_notices', $client->guard( array( new OptinNotice( $client ), 'render' ) ) );
 		add_action( 'admin_enqueue_scripts', $client->guard( array( $this, 'enqueue' ) ) );
 
-		add_action( 'wpcreatix_bridge_client_settings', $client->guard( array( new Settings( $client ), 'render' ) ) );
+		// Opt out / Opt in next to Deactivate on our rows; the old settings panel action prints nothing now.
+		$link = new Link( $client );
+		add_filter( 'plugin_action_links', array( $link, 'filter' ), 20, 2 );
+		add_filter( 'network_admin_plugin_action_links', array( $link, 'filter' ), 20, 2 );
+		add_action( 'admin_footer', $client->guard( array( new Dialog( $client ), 'render' ) ) );
 		add_action( 'wpcreatix_bridge_client_newsletter', $client->guard( array( new Box( $client, $screen ), 'render' ) ) );
 		add_action( 'wpcreatix_bridge_client_event', $client->guard( array( new Custom( $client ), 'queue' ) ), 10, 3 );
 		add_action( 'admin_footer', $client->guard( array( new Deactivation( $client ), 'render' ) ) );
@@ -114,6 +119,7 @@ final class Hooks {
 
 		if ( $plugins ) {
 			self::assets( $this->client, true, false );
+			( new Dialog( $this->client ) )->enqueue();
 			return;
 		}
 

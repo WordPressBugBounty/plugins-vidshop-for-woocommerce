@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "vidshop/feed",
+  "title": "VidShop video feed",
+  "category": "woocommerce",
+  "description": "Show a saved VidShop video feed, or the videos of the product being viewed.",
+  "keywords": [
+    "video",
+    "shoppable",
+    "feed",
+    "stories",
+    "carousel",
+    "vidshop"
+  ],
+  "textdomain": "vidshop-for-woocommerce",
+  "attributes": {
+    "feed": {
+      "type": "string",
+      "default": ""
+    },
+    "isExample": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "example": {
+    "attributes": {
+      "isExample": true
+    },
+    "viewportWidth": 720
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css"
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "vidshop/product-videos",
+  "title": "VidShop product videos",
+  "category": "woocommerce",
+  "description": "Videos tagged with a product, for product templates and page builders.",
+  "keywords": [
+    "video",
+    "product",
+    "vidshop"
+  ],
+  "textdomain": "vidshop-for-woocommerce",
+  "attributes": {
+    "productId": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "supports": {
+    "html": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "example": {
+    "attributes": {
+      "productId": 0
+    }
+  },
+  "editorScript": "file:./index.js"
+}

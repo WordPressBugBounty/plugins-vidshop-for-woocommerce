@@ -378,19 +378,10 @@ class Videos_Controller extends REST_Controller {
 			}
 		}
 
+		// Product rows are turned into feed data after paginate(), once their caches are primed.
 		$relations = array(
 			'products' => array(
 				'columns' => array( 'ID' ),
-				'map'     => function ( $products ) {
-					return array_filter(
-						array_map(
-							function ( $product ) {
-								return $this->woocommerce->prepare_simple_product( $product->ID );
-							},
-							$products
-						)
-					);
-				},
 			),
 		);
 
@@ -475,6 +466,11 @@ class Videos_Controller extends REST_Controller {
 
 		$videos = $query->paginate( $per_page, $page );
 
+		$this->prepare_list_products( $videos->items() );
+
+		// Load every thumbnail and video attachment in one go before the URL accessors run.
+		Video_Model::prime_attachments( $videos->items() );
+
 		/*
 		 * Count the whole page's views and likes in one query before anything is serialized. Both
 		 * are appended attributes, so `to_array()` would otherwise run a COUNT per video per
@@ -522,6 +518,45 @@ class Videos_Controller extends REST_Controller {
 		 * @param \WP_REST_Request  $request  Current REST request.
 		 */
 		return apply_filters( 'vsfw_video_list_response', $response, $request );
+	}
+
+	/**
+	 * Turn each listed video's product rows into the product data the feed shows.
+	 *
+	 * @param Video_Model[] $videos Page of videos with the `products` relation loaded.
+	 * @return void
+	 */
+	private function prepare_list_products( array $videos ) {
+		$product_ids = array();
+
+		foreach ( $videos as $video ) {
+			foreach ( (array) $video->get_relation( 'products' ) as $product ) {
+				$product_ids[] = (int) $product->ID;
+			}
+		}
+
+		// One batch of cache reads for the whole page, not one per product.
+		$this->woocommerce->prime_products( $product_ids );
+
+		foreach ( $videos as $video ) {
+			$products = $video->get_relation( 'products' );
+
+			if ( ! is_array( $products ) ) {
+				continue;
+			}
+
+			$video->set_relation(
+				'products',
+				array_filter(
+					array_map(
+						function ( $product ) {
+							return $this->woocommerce->prepare_simple_product( $product->ID );
+						},
+						$products
+					)
+				)
+			);
+		}
 	}
 
 	/**

@@ -52,6 +52,15 @@ interface WooCommerce {
 	public function prepare_simple_product( $product_id );
 
 	/**
+	 * Load many products into the WordPress caches before they are prepared one by one.
+	 *
+	 * @param int[] $product_ids Product IDs.
+	 *
+	 * @return void
+	 */
+	public function prime_products( array $product_ids );
+
+	/**
 	 * Get product variations.
 	 *
 	 * @param \WC_Product $product Product object.

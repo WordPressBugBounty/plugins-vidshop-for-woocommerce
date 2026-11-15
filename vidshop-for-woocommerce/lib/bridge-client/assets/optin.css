@@ -1,4 +1,4 @@
-/* WPCreatix Bridge client: opt-in screen (4-V2, sky band), notice (5-V2), preview, data sharing panel, deactivation feedback. */
+/* WPCreatix Bridge client: opt-in screen (4-V2, sky band), notice (5-V2), preview, deactivation feedback. */
 
 .wcxbc-ui {
 	--wcxbc-ink: #1a1a1a;
@@ -525,30 +525,6 @@
 	min-width: 120px;
 	justify-content: center;
 	text-align: center;
-}
-
-/* ---------- data sharing panel (host settings page) ---------- */
-.wcxbc-settings {
-	max-width: 760px;
-	margin: 16px 0;
-	padding: 16px 20px;
-	background: #fff;
-	border: 1px solid #c3c4c7;
-	box-sizing: border-box;
-}
-
-.wcxbc-status {
-	margin-left: 8px;
-	color: #50575e;
-}
-
-.wcxbc-note {
-	color: #50575e;
-	font-size: 12px;
-}
-
-.wcxbc-settings .wcxbc-message:empty {
-	display: none;
 }
 
 @media (max-width: 600px) {

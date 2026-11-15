@@ -8,7 +8,7 @@
 namespace WPCreatix\BridgeClient\Consent;
 
 /**
- * Built only on Allow (screen or notice); Skip, the settings toggle and background reports never build one.
+ * Built only on Allow (screen or notice); Skip, the Opt in link and background reports never build one.
  */
 final class Contact {
 

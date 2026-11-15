@@ -2,7 +2,7 @@
 Contributors: wpcreatix
 Donate link: https://wpcreatix.com/vidshop/
 Tags: shoppable videos, product videos, tiktok feed, video gallery, ai video generation
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -110,7 +110,11 @@ Generate shoppable videos with AI when you don't have footage. Pick a WooCommerc
 [vsfw-videos videos="123,456,789" type="carousel" color-schema="#e11d48"]
 [vsfw-videos videos="all" type="inline" color-schema="#10b981"]
 [vsfw-videos videos="all" type="stories" color-schema="#1e40af" autoplay="yes" loop="yes"]
+[vidshop product="current"]
+[vidshop product="123"]
 ```
+
+Product pages can show their videos automatically: turn on "Product page videos" in VidShop > Settings, tag a product in a video, and the video appears under the Add to cart button. It is on for new installs and off for sites that updated from an older version. Each product can change this in its "VidShop videos" box. Use `product="current"` in page builders and block themes that do not run WooCommerce's product page hooks.
 
 ## Performance and compatibility
 
@@ -231,6 +235,28 @@ Privacy policy: https://wpcreatix.com/privacy-policy/
 
 == Changelog ==
 
+= 1.10.0 - Videos on product pages =
+
+* **New:** Product page videos. Product pages can show the videos a product is tagged in, with no shortcode. Sites that update from an older version start with it off, so nothing changes until you turn it on in VidShop > Settings > Product page videos. New installs start with it on. Choose where they go: under the Add to cart button (the default), under the product images, or inside the product images as the first item. Products with no published video show nothing and load nothing extra. A product page shows up to 8 videos. If a product's description already has a VidShop shortcode or block for that product, the automatic videos stay off so they don't show twice.
+* **New:** Product videos can play muted while on screen, or only when tapped. Shoppers who turn off motion on their device always tap to play. Tapping a video opens the VidShop player, where shoppers can swipe through the product's other videos and add to cart.
+* **New:** A "VidShop videos" box on the product edit screen. Each product follows the store settings unless you change it there: show or hide its videos, or put them in another place (under "More display options"). You can also pick which videos show and in what order.
+* **New:** The "VidShop videos" box also works in WooCommerce's new product editor (WooCommerce > Settings > Advanced > Features). Find it in the General tab under Images: it has the same show and position choices, and you tick the videos to show and drag or use the arrows to order them. It saves with the product's Update button.
+* **New:** Show or hide videos on many products at once from the Products list: Bulk edit and Quick edit have a "VidShop videos" choice, and a new Videos column shows what each product page shows.
+* **New:** The `[vidshop]` and `[vsfw-videos]` shortcodes take a `product` setting: `product="current"` shows the videos of the product being viewed, and `product="123"` shows a chosen product's videos. Use it with page builders and block themes.
+* **New:** A "VidShop product videos" block that shows a product's videos anywhere.
+* **New:** A "VidShop video feed" block for the block editor and the Site Editor. Pick one of your saved feeds, or "This product's videos" for product templates. The feed plays right in the editor, and clicks there never touch your cart.
+* **New:** A "VidShop video feed" widget for Elementor. Pick one of your saved feeds, or "This product's videos" for single product templates and products you build with Elementor. The feed plays right in the Elementor editor, and the feed's look still comes from the VidShop feed builder. Needs Elementor 3.5 or newer; tested with Elementor 4.4.
+* **New:** A "VidShop video feed" module for Divi 5. Pick one of your saved feeds, or "This product's videos" for Theme Builder product templates. The feed plays right in the Visual Builder. Tested with Divi 5.19.
+* **New:** Saving VidShop settings, a video feed or a product's VidShop videos now clears your page cache, so shoppers see the change right away. Works with WP Rocket, LiteSpeed Cache, WP-Optimize, W3 Total Cache, WP Super Cache, SiteGround, WP Fastest Cache, Cache Enabler, Breeze, Hummingbird, Nginx Helper, Proxy Cache Purge, WP Engine and Kinsta.
+* **Improved:** Video feeds load faster. A page with several feeds now runs about a quarter of the database queries it did, and the Videos and Trash screens in VidShop load quicker too.
+* **Fixed:** Some themes made the carousel dots tall bars. The dots now keep their size and shape whatever button styles the theme uses.
+* **Fixed:** Cart item names with "&" showed "&#038;" in the cart.
+* **Fixed:** On pages built with the Divi Builder plugin, feeds lost their rounded corners, round play buttons and label backgrounds. They now look the same as everywhere else.
+* **Fixed:** Arrow keys moved every inline player on the page at once and stopped the page from scrolling. They now move only the player you are using.
+* **Fixed:** The cart or product panel now closes when you close the video player.
+* **Changed:** Usage data sharing is now a small Opt out / Opt in link on the Plugins screen.
+* **Developer:** New filters `vsfw_product_video_ids`, `vsfw_product_videos_data`, `vsfw_product_videos_display`, `vsfw_product_videos_max`, `vsfw_purge_page_cache_enabled` and `vsfw_page_cache_integrations`, and the actions `vsfw_purge_page_cache`, `vsfw_product_videos_saved` and `vsfw_builder_render_init`. See HOOKS.md.
+
 = 1.9.0 - New Pro layouts and video labels =
 
 * **Improved:** The optional usage-data screen.
@@ -238,7 +264,7 @@ Privacy policy: https://wpcreatix.com/privacy-policy/
 * **Improved:** The feed builder preview now uses your store's own fonts and styles.
 * **Improved:** Switching between the products in a video is instant after the first look. Product details are reused for two minutes, and reloaded after an add to cart so stock stays right.
 * **Improved:** The feed builder only shows the options the chosen layout uses.
-* **Improved:** If your VidShop Pro is older than a feature, VidShop now says so and asks you to update it, instead of showing an upgrade offer.
+* **Improved:** If your VidShop Pro is older than a feature, VidShop now says so and asks you to update it, instead of showing an upgrade prompt.
 * **Fixed:** Some PRO badges in the feed builder showed as faded plain text. Every PRO badge now looks the same.
 * **Fixed:** The Stories Carousel layout grew very large with one or two columns. It now keeps a sensible size at any column count.
 * **Fixed:** Some themes add a margin to every image, which pushed product photos out of view in the player, the product details and the cart.
@@ -409,6 +435,9 @@ Privacy policy: https://wpcreatix.com/privacy-policy/
 * Optimized for performance, security, and ease-of-use
 
 == Upgrade Notice ==
+
+= 1.10.0 =
+New: Product page videos. Your product pages do not change until you turn it on in VidShop > Settings > Product page videos.
 
 = 1.8.0 =
 Adds an optional usage-data screen and a newsletter box. Nothing is sent unless you agree.

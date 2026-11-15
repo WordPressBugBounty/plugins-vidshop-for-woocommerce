@@ -839,6 +839,15 @@ abstract class Model implements \JsonSerializable {
 	}
 
 	/**
+	 * Get the primary key column name.
+	 *
+	 * @return string
+	 */
+	public function get_key_name() {
+		return $this->primary_key;
+	}
+
+	/**
 	 * Get only the dirty attributes (changed since last sync)
 	 *
 	 * @return array

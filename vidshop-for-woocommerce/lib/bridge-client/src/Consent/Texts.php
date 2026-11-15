@@ -129,7 +129,7 @@ final class Texts {
 	}
 
 	/**
-	 * Newest usage text without the contact line (the settings toggle shows no contact line, so it grants this one).
+	 * Newest usage text without the contact line (the Opt in link shows no contact line, so it grants this one).
 	 *
 	 * @return array{text_version:string,text_sha256:string}|null Pair, or null when none is bundled.
 	 */
@@ -285,14 +285,27 @@ final class Texts {
 	}
 
 	/**
+	 * Lines of the plain usage text (no contact line), the one the Opt in link grants.
+	 *
+	 * @return array<int,string> Lines (empty when none is bundled).
+	 */
+	public static function plain_usage_lines() {
+		$proof = self::plain_usage_proof();
+		$row   = null === $proof ? null : self::by_version( $proof['text_version'] );
+
+		return null === $row ? array() : explode( "\n", (string) $row['text'] );
+	}
+
+	/**
 	 * The "What we collect" bullets (the "- " lines of the hashed usage text, prefix removed).
 	 *
+	 * @param array<int,string>|null $lines Lines of a usage text (default: the current one).
 	 * @return array<int,string> Bullets.
 	 */
-	public static function usage_bullets() {
+	public static function usage_bullets( $lines = null ) {
 		$out = array();
 
-		foreach ( array_slice( self::lines( 'usage' ), 1 ) as $line ) {
+		foreach ( array_slice( null === $lines ? self::lines( 'usage' ) : (array) $lines, 1 ) as $line ) {
 			if ( 0 === strpos( $line, '- ' ) ) {
 				$out[] = substr( $line, 2 );
 			}

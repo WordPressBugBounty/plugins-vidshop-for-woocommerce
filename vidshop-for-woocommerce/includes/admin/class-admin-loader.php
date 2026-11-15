@@ -15,6 +15,7 @@ use VSFW\Admin\Activation_Handler;
 use VSFW\Services\Cloud_Connection;
 use VSFW\REST_API\V1\Promo_Controller;
 use VSFW\Bridge\Bridge_Module;
+use VSFW\Admin\Promotions\Black_Friday;
 
 /**
  * Admin loader class with dependency injection.
@@ -97,6 +98,9 @@ class Admin_Loader {
 		// AI feature visibility — promo notice + product-editor "Generate with AI" entry point.
 		new Ai_Promo_Notice();
 		new Ai_Product_Metabox();
+
+		// Black Friday notice on the Dashboard and Plugins screens only.
+		new Promotions\Black_Friday_Notice();
 	}
 
 	/**
@@ -189,7 +193,7 @@ class Admin_Loader {
 		?>
 		<div id="vsfw-admin"></div>
 		<?php
-		// Newsletter card and data sharing panel; the admin app moves them into the Settings page.
+		// Newsletter card; the admin app moves it into the Settings page.
 		Bridge_Module::render_park();
 	}
 
@@ -313,6 +317,8 @@ class Admin_Loader {
 			// Feature-level promo flags shared by every sibling card: the dashboard engagement gate and
 			// the in-app "Generate with AI" banner dismissal (the dashboard slot's fallback).
 			'siblings_meta'       => $this->get_siblings_meta(),
+			// Black Friday card data; null outside the sale, for Pro sites and for non-admins.
+			'black_friday'        => Black_Friday::localized(),
 		);
 
 		/**

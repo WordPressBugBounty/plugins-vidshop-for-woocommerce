@@ -201,6 +201,46 @@ class WooCommerce implements WooCommerce_Interface {
 	}
 
 	/**
+	 * Load many products' posts, meta, terms and featured images into the WordPress caches at once.
+	 *
+	 * @param int[] $product_ids Product ids.
+	 * @return void
+	 */
+	public function prime_products( array $product_ids ) {
+		$product_ids = array_values( array_unique( array_filter( array_map( 'absint', $product_ids ) ) ) );
+
+		if ( empty( $product_ids ) ) {
+			return;
+		}
+
+		_prime_post_caches( $product_ids, true, true );
+
+		$image_ids = array();
+		$options   = array();
+
+		foreach ( $product_ids as $product_id ) {
+			$image_ids[] = (int) get_post_thumbnail_id( $product_id );
+
+			// Variable prices live in the `wc_var_prices_{id}` transient (WC_Product_Variable_Data_Store_CPT::read_price_data()).
+			if ( has_term( 'variable', 'product_type', $product_id ) ) {
+				$options[] = '_transient_wc_var_prices_' . $product_id;
+				$options[] = '_transient_timeout_wc_var_prices_' . $product_id;
+			}
+		}
+
+		$image_ids = array_values( array_unique( array_filter( $image_ids ) ) );
+
+		if ( $image_ids ) {
+			_prime_post_caches( $image_ids, false, true );
+		}
+
+		// Transients are options only without a persistent object cache; the priming API is WP 6.4+.
+		if ( $options && function_exists( 'wp_prime_option_caches' ) && ! wp_using_ext_object_cache() ) {
+			wp_prime_option_caches( $options );
+		}
+	}
+
+	/**
 	 * Prepare simple product.
 	 *
 	 * @param int $product_id Product ID.

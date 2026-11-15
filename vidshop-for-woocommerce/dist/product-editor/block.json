@@ -1,0 +1,34 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "vidshop/product-editor-videos",
+	"title": "VidShop videos",
+	"category": "woocommerce",
+	"description": "Set whether and where VidShop videos show on this product page, and choose and order them.",
+	"textdomain": "vidshop-for-woocommerce",
+	"attributes": {
+		"videosUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"settingsUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"displayFields": {
+			"type": "array",
+			"default": []
+		}
+	},
+	"supports": {
+		"html": false,
+		"inserter": false,
+		"multiple": false,
+		"reusable": false,
+		"lock": false,
+		"__experimentalToolbar": false
+	},
+	"usesContext": [ "postType" ],
+	"editorScript": "file:./index.js",
+	"editorStyle": "vsfw-product-editor-videos"
+}

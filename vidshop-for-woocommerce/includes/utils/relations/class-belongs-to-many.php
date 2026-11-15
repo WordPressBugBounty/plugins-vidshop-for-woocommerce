@@ -136,6 +136,101 @@ class Belongs_To_Many extends Relationship {
 	}
 
 	/**
+	 * Load the related models of many parents with one pivot query and one related query.
+	 *
+	 * Each parent gets the same models, in the same order, that get() returns for it.
+	 *
+	 * @param Model[] $parents Parent models.
+	 * @return array<int, array>|null Related models per parent index, or null when it cannot batch.
+	 */
+	public function get_for_parents( array $parents ) {
+		global $wpdb;
+
+		// Rows are matched back by primary key, so only batch when the related key is that key.
+		if ( 'wp_post' === $this->related || 0 !== strcasecmp( $this->related_key, ( new $this->related() )->get_key_name() ) ) {
+			return null;
+		}
+
+		$grouped    = array();
+		$parent_ids = array();
+
+		foreach ( $parents as $index => $parent ) {
+			$grouped[ $index ] = array();
+			$parent_id         = $parent->get_attribute( $this->parent_key );
+
+			if ( $parent_id ) {
+				$parent_ids[ $index ] = (int) $parent_id;
+			}
+		}
+
+		if ( empty( $parent_ids ) ) {
+			return $grouped;
+		}
+
+		$unique_ids   = array_values( array_unique( $parent_ids ) );
+		$placeholders = implode( ',', array_fill( 0, count( $unique_ids ), '%d' ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.DirectDatabaseQuery -- Table and column names come from the relation definition.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT {$this->foreign_pivot_key} AS parent_id, {$this->related_pivot_key} AS related_id
+				 FROM {$this->pivot_table}
+				 WHERE {$this->foreign_pivot_key} IN ({$placeholders})",
+				$unique_ids
+			)
+		);
+		// phpcs:enable
+
+		$related_ids = array();
+
+		foreach ( (array) $rows as $row ) {
+			$related_ids[ (string) $row->parent_id ][ (string) $row->related_id ] = true;
+		}
+
+		// Parent indexes per related id, in parent order.
+		$owners = array();
+
+		foreach ( $parent_ids as $index => $parent_id ) {
+			if ( isset( $related_ids[ (string) $parent_id ] ) ) {
+				foreach ( array_keys( $related_ids[ (string) $parent_id ] ) as $related_id ) {
+					$owners[ (string) $related_id ][] = $index;
+				}
+			}
+		}
+
+		if ( empty( $owners ) ) {
+			return $grouped;
+		}
+
+		$query = $this->related::where_in( $this->related_key, array_map( 'strval', array_keys( $owners ) ) );
+
+		if ( $this->columns !== array( '*' ) ) {
+			$query->select( $this->columns );
+		}
+
+		$models = $query->get();
+
+		foreach ( $models as $model ) {
+			$key = $model->get_key();
+
+			// The key column was not selected, so rows cannot be matched back.
+			if ( null === $key ) {
+				return null;
+			}
+
+			if ( empty( $owners[ (string) $key ] ) ) {
+				continue;
+			}
+
+			foreach ( $owners[ (string) $key ] as $position => $index ) {
+				$grouped[ $index ][] = 0 === $position ? $model : clone $model;
+			}
+		}
+
+		return $grouped;
+	}
+
+	/**
 	 * Get related IDs only
 	 *
 	 * @return array

@@ -8,6 +8,7 @@
 namespace VSFW\REST_API\V1;
 
 use VSFW\Interfaces\Settings;
+use VSFW\Product_Videos\Options;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -80,34 +81,51 @@ class Settings_Controller extends REST_Controller {
 			'title'      => 'vidshop-settings',
 			'type'       => 'object',
 			'properties' => array(
-				'allow_anonymous_likes' => array(
+				'allow_anonymous_likes'   => array(
 					'type'        => 'boolean',
 					'description' => 'Allow anonymous likes',
 				),
-				'currency_position'     => array(
+				'currency_position'       => array(
 					'type'        => 'string',
 					'description' => 'Currency position. Empty string means inherit from WooCommerce.',
 					'enum'        => array( '', 'left', 'right', 'left_space', 'right_space' ),
 				),
-				'price_thousand_sep'    => array(
+				'price_thousand_sep'      => array(
 					'type'        => array( 'string', 'null' ),
 					'description' => 'Price thousand separator. Null means inherit from WooCommerce.',
 				),
-				'price_decimal_sep'     => array(
+				'price_decimal_sep'       => array(
 					'type'        => array( 'string', 'null' ),
 					'description' => 'Price decimal separator. Null means inherit from WooCommerce.',
 				),
-				'price_num_decimals'    => array(
+				'price_num_decimals'      => array(
 					'type'        => array( 'integer', 'null' ),
 					'description' => 'Number of decimals. Null means inherit from WooCommerce.',
 				),
+				'product_videos_enabled'  => array(
+					'type'        => 'boolean',
+					'description' => 'Show tagged videos on single product pages.',
+				),
+				'product_videos_position' => array(
+					'type'        => 'string',
+					'description' => 'Where product videos appear on the product page.',
+					'enum'        => array( Options::BELOW_GALLERY, Options::BELOW_ADD_TO_CART, Options::IN_GALLERY ),
+				),
+				'product_videos_playback' => array(
+					'type'        => 'string',
+					'description' => 'Play product videos muted when visible, or only on tap.',
+					'enum'        => array( Options::PLAYBACK_AUTOPLAY, Options::PLAYBACK_TAP ),
+				),
 			),
-			'default'    => array(
-				'allow_anonymous_likes' => false,
-				'currency_position'     => '',
-				'price_thousand_sep'    => null,
-				'price_decimal_sep'     => null,
-				'price_num_decimals'    => null,
+			'default'    => array_merge(
+				array(
+					'allow_anonymous_likes' => false,
+					'currency_position'     => '',
+					'price_thousand_sep'    => null,
+					'price_decimal_sep'     => null,
+					'price_num_decimals'    => null,
+				),
+				Options::defaults()
 			),
 		);
 	}
@@ -145,13 +163,18 @@ class Settings_Controller extends REST_Controller {
 		$settings = $this->settings->get_all_settings();
 		$settings = wp_parse_args( $settings, $default );
 		$params   = $request->get_param( 'settings' );
-		foreach ( $params as $key => $value ) {
+		foreach ( (array) $params as $key => $value ) {
 			if ( array_key_exists( $key, $default ) ) {
-				$settings[ $key ] = $value;
+				// Product page keys are cleaned; the others are stored as before.
+				$settings[ $key ] = Options::sanitize( $key, $value );
 			}
 		}
 
 		$updated = $this->settings->update_all_settings( $settings );
+
+		if ( $updated ) {
+			do_action( 'vsfw_purge_page_cache' );
+		}
 
 		return new WP_REST_Response( $this->settings->get_all_settings() );
 	}

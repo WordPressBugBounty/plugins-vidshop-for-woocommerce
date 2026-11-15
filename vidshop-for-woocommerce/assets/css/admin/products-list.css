@@ -1,0 +1,25 @@
+/* "Videos" column and the VidShop field in Bulk and Quick edit on the Products list. */
+.wp-list-table .column-vsfw_videos {
+	width: 9em;
+}
+
+.vsfw-videos-col__note {
+	display: block;
+	color: #646970;
+	font-size: 12px;
+}
+
+/* Sits on its own line below WooCommerce's Quick edit fields. */
+.inline-edit-row .vsfw-list-field.alignleft {
+	clear: left;
+}
+
+/* Room for "VidShop videos" on one line. */
+.inline-edit-row fieldset .vsfw-list-field span.title {
+	width: 7.5em;
+	white-space: nowrap;
+}
+
+.inline-edit-row fieldset .vsfw-list-field span.input-text-wrap {
+	margin-left: 7.5em;
+}

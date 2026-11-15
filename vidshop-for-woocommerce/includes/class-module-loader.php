@@ -16,6 +16,8 @@ use VSFW\AI\Ai_Module;
 use VSFW\Abilities\Abilities_Module;
 use VSFW\Services\Order_Attribution;
 use VSFW\Bridge\Bridge_Module;
+use VSFW\Product_Videos\Product_Videos_Module;
+use VSFW\Services\Page_Cache;
 
 /**
  * Module loader for managing application modules/loaders (not services).
@@ -199,6 +201,8 @@ class Module_Loader {
 		$this->register_module( 'database', Database_Module::class, array(), true );
 		$this->register_module( 'rest_api', REST_API_Module::class, array(), true );
 		$this->register_module( 'frontend_loader', Frontend_Loader::class, array( 'frontend' => true ), true );
+		// Block and edit box need admin and REST requests too, so no conditions.
+		$this->register_module( 'product_videos', Product_Videos_Module::class, array(), true );
 		$this->register_module( 'ai', Ai_Module::class, array(), true );
 		// No conditions: abilities must exist on REST, WP-CLI and MCP requests alike, and is_admin()
 		// is false for all three.
@@ -208,6 +212,14 @@ class Module_Loader {
 		$this->register_module( 'order_attribution', Order_Attribution::class, array(), true );
 		// Feature counters for the opt-in usage report, which also runs from cron.
 		$this->register_module( 'bridge', Bridge_Module::class, array(), true );
+		// Page cache purge after saves; admin, REST and cron alike.
+		$this->register_module( 'page_cache', Page_Cache::class, array(), true );
+		// "VidShop video feed" block; renders on the front and REST, editor assets in admin.
+		$this->register_module( 'block_editor', Integrations\Block_Editor\Block_Editor_Module::class, array(), true );
+		// Elementor widget; boots only when Elementor is loaded.
+		$this->register_module( 'elementor', Integrations\Elementor\Elementor_Module::class, array(), true );
+		// Divi 5 module (its hooks fire only on Divi 5) and the Divi Builder plugin CSS fix.
+		$this->register_module( 'divi', Integrations\Divi\Divi_Integration::class, array(), true );
 
 		// Allow developers to register modules.
 		do_action( 'svfw_register_modules', $this );

@@ -2,7 +2,7 @@
 /*
 Plugin Name: VidShop for WooCommerce
 Description: Upload your own videos and display WooCommerce products inside them. Let users interact and add items to cart while watching. Lightweight, fast, and fully integrated with WooCommerce.
-Version: 1.9.0
+Version: 1.10.0
 Author: WPCreatix
 Author URI: https://wpcreatix.com/
 Plugin URI: https://wpcreatix.com/vidshop/
@@ -14,13 +14,14 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: vidshop-for-woocommerce
 Domain Path: /languages
 Requires Plugins: woocommerce
+Elementor tested up to: 4.4.0
 */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VSFW_VERSION', '1.9.0' );
+define( 'VSFW_VERSION', '1.10.0' );
 define( 'VSFW_MIN_PRO_VERSION', '1.5.0' );
 define( 'VSFW_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'VSFW_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

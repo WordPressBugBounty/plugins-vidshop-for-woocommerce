@@ -128,12 +128,12 @@ final class Config {
 	const WEEK = 604800;
 
 	/**
-	 * Privacy policy URL shown on the card and settings.
+	 * Privacy policy URL shown on the card and the sharing dialog.
 	 */
 	const PRIVACY_URL = 'https://wpcreatix.com/privacy-policy/';
 
 	/**
-	 * Privacy contact email shown on the card and settings.
+	 * Privacy contact email shown on the card and the sharing dialog.
 	 */
 	const PRIVACY_EMAIL = 'privacy@wpcreatix.com';
 

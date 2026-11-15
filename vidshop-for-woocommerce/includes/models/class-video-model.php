@@ -255,6 +255,30 @@ class Video_Model extends Model {
 		static::$count_cache = $cache;
 	}
 
+	/**
+	 * Load the thumbnail and video attachments of many videos into the post and meta caches at once.
+	 *
+	 * @param Video_Model[] $videos Videos about to be serialized.
+	 * @return void
+	 */
+	public static function prime_attachments( array $videos ) {
+		$ids = array();
+
+		foreach ( $videos as $video ) {
+			$ids[] = (int) $video->thumbnail_id;
+
+			if ( 'media_library' === $video->type ) {
+				$ids[] = (int) $video->video_id;
+			}
+		}
+
+		$ids = array_values( array_unique( array_filter( $ids ) ) );
+
+		if ( $ids ) {
+			_prime_post_caches( $ids, false, true );
+		}
+	}
+
 	/** Forgets the primed counts, so a later request cannot read another page's numbers. */
 	public static function flush_counts() {
 		static::$count_cache = null;

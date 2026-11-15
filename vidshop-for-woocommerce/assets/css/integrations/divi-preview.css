@@ -1,0 +1,12 @@
+/* Divi builder feed preview document. */
+html,
+body.vsfw-divi-preview {
+	margin: 0;
+	padding: 0;
+	background: transparent;
+	overflow: hidden;
+}
+
+body.vsfw-divi-preview {
+	padding: 2px;
+}

@@ -1,6 +1,6 @@
 <?php
 /**
- * One admin-ajax endpoint for the opt-in screen, notice, settings, erase, newsletter card and deactivation feedback.
+ * One admin-ajax endpoint for the opt-in screen, notice, Plugins screen sharing link, erase, newsletter card and deactivation feedback.
  *
  * @package WPCreatix\BridgeClient
  */
@@ -9,6 +9,8 @@ namespace WPCreatix\BridgeClient\Consent;
 
 use WPCreatix\BridgeClient\Client;
 use WPCreatix\BridgeClient\Config;
+use WPCreatix\BridgeClient\Consent\Sharing\Link;
+use WPCreatix\BridgeClient\Consent\Sharing\Parts;
 use WPCreatix\BridgeClient\Feedback\Deactivation;
 use WPCreatix\BridgeClient\Newsletter\Box;
 
@@ -67,7 +69,7 @@ final class Ajax {
 			wp_send_json_error( array( 'message' => 'forbidden' ), 403 );
 		}
 
-		$fields = self::fields( array( 'usage', 'email', 'via' ) );
+		$fields = self::fields( array( 'usage', 'email', 'via', 'plain' ) );
 		$via    = null === $this->client->products()->get( $fields['via'] ) ? '' : $fields['via'];
 
 		switch ( $op ) {
@@ -87,10 +89,10 @@ final class Ajax {
 				$this->op_usage( '1' === $fields['usage'], $via );
 				break;
 			case 'preview':
-				$this->op_preview( $via );
+				$this->op_preview( $via, '1' === $fields['plain'] );
 				break;
 			case 'erase':
-				$this->op_erase( $via );
+				$this->op_erase();
 				break;
 			case 'newsletter':
 				$this->op_newsletter( $fields['email'], $via );
@@ -143,46 +145,45 @@ final class Ajax {
 	}
 
 	/**
-	 * Settings usage toggle; returns the new panel.
+	 * Sharing link Opt out or Opt in; returns the new link state and dialog parts.
 	 *
 	 * @param bool   $on  Usage wanted.
 	 * @param string $via Plugin slug.
 	 * @return void
 	 */
 	private function op_usage( $on, $via ) {
-		$result  = $this->client->consents()->set_usage( (bool) $on, $via );
-		$message = Settings::message( $result );
+		$result = $this->client->consents()->set_usage( (bool) $on, $via );
 
-		$this->reply( $result, $message, false, ( new Settings( $this->client ) )->html( $via, $message ) );
+		$this->reply( $result, Link::message( $result ), false, Parts::live( $this->client ) );
 	}
 
 	/**
-	 * The exact bodies Allow would send (for the "See exactly what is sent" panel).
+	 * The exact bodies Allow or Opt in would send (for "See exactly what is sent").
 	 *
-	 * @param string $via Plugin slug.
+	 * @param string $via   Plugin slug.
+	 * @param bool   $plain True for Opt in (plain usage text, no contact).
 	 * @return void
 	 */
-	private function op_preview( $via ) {
+	private function op_preview( $via, $plain = false ) {
 		$product = $this->client->products()->get( $via );
 
 		if ( null === $product ) {
 			wp_send_json_error( array( 'message' => 'unknown plugin' ), 400 );
 		}
 
-		wp_send_json_success( Preview::bodies( $this->client, $product ) );
+		wp_send_json_success( Preview::bodies( $this->client, $product, $plain ) );
 	}
 
 	/**
-	 * Delete my data; returns the new panel.
+	 * Delete my data; returns the new link state and dialog parts.
 	 *
-	 * @param string $via Plugin slug.
 	 * @return void
 	 */
-	private function op_erase( $via ) {
+	private function op_erase() {
 		$result  = $this->client->eraser()->start();
-		$message = Texts::get( 'ok' === $result ? 'settings.delete_dialog.done' : 'settings.delete_dialog.failed' );
+		$message = Texts::get( 'ok' === $result ? 'sharing_link.delete_dialog.done' : 'sharing_link.delete_dialog.failed' );
 
-		$this->reply( $result, $message, false, ( new Settings( $this->client ) )->html( $via, $message ) );
+		$this->reply( $result, $message, false, Parts::live( $this->client ) );
 	}
 
 	/**
@@ -214,7 +215,7 @@ final class Ajax {
 	 * @param string $result  Result code.
 	 * @param string $message Message for the user.
 	 * @param bool   $done    Whether the surface is finished.
-	 * @param string $html    Replacement panel markup.
+	 * @param string $html    Replacement markup.
 	 * @return void
 	 */
 	private function reply( $result, $message, $done, $html = '' ) {

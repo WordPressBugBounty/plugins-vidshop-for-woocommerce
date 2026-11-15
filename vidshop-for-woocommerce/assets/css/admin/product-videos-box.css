@@ -1,0 +1,142 @@
+/* "VidShop videos" box on the product edit screen. */
+.vsfw-pvb__group {
+	margin: 0 0 12px;
+	padding: 0;
+	border: 0;
+}
+
+/* Same weight as the Page attributes box labels. */
+.vsfw-pvb__legend {
+	margin: 0 0 6px;
+	padding: 0;
+	font-weight: 600;
+}
+
+.vsfw-pvb__field {
+	margin: 0 0 8px;
+}
+
+.vsfw-pvb__field label {
+	display: block;
+	margin: 0 0 4px;
+}
+
+.vsfw-pvb__field select {
+	width: 100%;
+	max-width: 100%;
+}
+
+.vsfw-pvb__more {
+	margin: 0 0 8px;
+}
+
+.vsfw-pvb__more summary {
+	margin: 0 0 8px;
+	color: #2271b1;
+	cursor: pointer;
+}
+
+.vsfw-pvb__more summary:hover {
+	color: #135e96;
+}
+
+.vsfw-pvb__more summary:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+	border-radius: 2px;
+}
+
+.vsfw-pvb__note {
+	margin: 0 0 6px;
+	color: #646970;
+	font-size: 12px;
+}
+
+.vsfw-pvb__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	margin: 0;
+}
+
+.vsfw-pvb__group + .vsfw-pvb__group {
+	padding-top: 12px;
+	border-top: 1px solid #f0f0f1;
+}
+
+.vsfw-pvb__modes {
+	display: grid;
+	gap: 6px;
+	margin: 0 0 10px;
+}
+
+.vsfw-pvb__mode {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.vsfw-pvb__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid #f0f0f1;
+}
+
+.vsfw-pvb__list[hidden] {
+	display: none;
+}
+
+.vsfw-pvb__item {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 6px 0;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.vsfw-pvb__pick {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.vsfw-pvb__pick img {
+	flex-shrink: 0;
+	width: 28px;
+	height: 40px;
+	border-radius: 4px;
+	object-fit: cover;
+}
+
+.vsfw-pvb__title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	min-width: 0;
+}
+
+.vsfw-pvb__status {
+	display: block;
+	color: #787c82;
+	font-size: 12px;
+}
+
+.vsfw-pvb__move {
+	display: flex;
+	flex-shrink: 0;
+}
+
+.vsfw-pvb__move .button-link {
+	min-width: 32px;
+	min-height: 32px;
+	color: #50575e;
+	font-size: 16px;
+	text-decoration: none;
+}
+
+.vsfw-pvb__move .button-link:hover {
+	color: #2271b1;
+}

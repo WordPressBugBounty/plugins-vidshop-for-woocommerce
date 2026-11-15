@@ -15,6 +15,8 @@ use VSFW\Database\Tables\Video_Sessions_Table;
 use VSFW\Database\Tables\Video_Events_Table;
 use VSFW\Database\Tables\Video_Product_Stats_Table;
 
+use VSFW\Product_Videos\Options;
+
 /**
  * Database module class.
  */
@@ -64,7 +66,10 @@ class Database_Module {
 	 * running them here would be redundant (the column/key they add already exists on a fresh table).
 	 */
 	public function install_tables() {
+		// Set when the plugin ran here before (deactivated, or deleted and installed again).
+		$previous = get_option( self::DB_VERSION_OPTION );
 		$this->installer->install_tables();
+		Options::maybe_default_off( $previous );
 		update_option( self::DB_VERSION_OPTION, VSFW_VERSION, false );
 	}
 
@@ -143,6 +148,9 @@ class Database_Module {
 			$product_stats->add_unique_key();
 			$product_stats->add_stat_date_column();
 		}
+
+		// 1.10.0 — product page videos start off on updated sites, so their product pages do not change.
+		Options::maybe_default_off( $installed );
 
 		update_option( self::DB_VERSION_OPTION, VSFW_VERSION, false );
 	}

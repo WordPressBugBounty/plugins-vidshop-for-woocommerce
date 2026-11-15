@@ -1,6 +1,6 @@
 <?php
 /**
- * Usage consent changes from the opt-in screen, the notice and the settings toggle (13 section 2.4).
+ * Usage consent changes from the opt-in screen, the notice and the Plugins screen Opt out / Opt in link (13 section 2.4).
  *
  * @package WPCreatix\BridgeClient
  */
@@ -89,11 +89,11 @@ final class Consents {
 	}
 
 	/**
-	 * Turn usage sharing on or off (settings toggle and the two asks).
+	 * Turn usage sharing on or off (the Opt out / Opt in link and the two asks).
 	 *
 	 * @param bool   $on     Usage wanted.
 	 * @param string $via    Plugin slug of the screen.
-	 * @param string $method optin_allow or notice_allow for an Allow click (shares the contact); '' for the settings toggle.
+	 * @param string $method optin_allow or notice_allow for an Allow click (shares the contact); '' for the Opt out / Opt in link.
 	 * @return string saved or retry.
 	 */
 	public function set_usage( $on, $via, $method = '' ) {
@@ -101,7 +101,7 @@ final class Consents {
 		$store  = $client->store();
 		$was    = $store->usage();
 
-		// Any answer in the settings counts as the opt-in answer, so the screen never shows after it.
+		// Any answer through the link counts as the opt-in answer, so the screen never shows after it.
 		if ( ! (int) $store->get( 'optin_answered_at' ) ) {
 			$store->set( array( 'optin_answered_at' => $client->now() ) );
 		}
@@ -120,7 +120,7 @@ final class Consents {
 			return $this->send( array( 'consent.withdrawn', array( 'purpose' => 'usage' ) ), $via, false );
 		}
 
-		// Allow grants the text it showed (with the contact line); the toggle shows none, so it grants the plain text.
+		// Allow grants the text it showed (with the contact line); the link shows none, so it grants the plain text.
 		$proof   = '' === (string) $method ? Texts::plain_usage_proof() : Texts::proof( 'usage' );
 		$contact = '' === (string) $method ? null : Contact::current( (string) $method );
 

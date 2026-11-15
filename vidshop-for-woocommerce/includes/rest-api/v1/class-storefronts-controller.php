@@ -249,6 +249,8 @@ class Storefronts_Controller extends REST_Controller {
 				)
 			);
 
+			do_action( 'vsfw_purge_page_cache' );
+
 			return new WP_REST_Response( $this->prepare_response( $storefront ), 201 );
 		} catch ( Validation_Exception $e ) {
 			return new WP_Error(
@@ -313,6 +315,7 @@ class Storefronts_Controller extends REST_Controller {
 
 		try {
 			$storefront->update( $attributes );
+			do_action( 'vsfw_purge_page_cache' );
 
 			return new WP_REST_Response( $this->prepare_response( $storefront ), 200 );
 		} catch ( Validation_Exception $e ) {
@@ -344,6 +347,8 @@ class Storefronts_Controller extends REST_Controller {
 			$result = $storefront->delete();
 
 			if ( $result ) {
+				do_action( 'vsfw_purge_page_cache' );
+
 				return new WP_REST_Response( null, 204 );
 			}
 
@@ -352,6 +357,7 @@ class Storefronts_Controller extends REST_Controller {
 
 		try {
 			$storefront->update( array( 'status' => 'trash' ) );
+			do_action( 'vsfw_purge_page_cache' );
 
 			return new WP_REST_Response( $this->prepare_response( $storefront ), 200 );
 		} catch ( Validation_Exception $e ) {
@@ -389,6 +395,8 @@ class Storefronts_Controller extends REST_Controller {
 					'created_by' => get_current_user_id(),
 				)
 			);
+
+			do_action( 'vsfw_purge_page_cache' );
 
 			return new WP_REST_Response( $this->prepare_response( $copy ), 201 );
 		} catch ( Validation_Exception $e ) {

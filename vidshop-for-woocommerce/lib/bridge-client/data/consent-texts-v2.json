@@ -3,6 +3,7 @@
   "locale": "en_US",
   "privacy_policy_version": "2026-12",
   "changes": [
+    "2026-11-13 owner decision (Freemius style): the 'settings' block (Data sharing panel) is REPLACED by 'sharing_link': an Opt out / Opt in link on each WPCreatix row of the Plugins screen that opens a small dialog. Consent texts unchanged: Opt in grants usage-2026-12-en exactly like the old toggle. delete_dialog moves into sharing_link unchanged.",
     "2026-11-03 owner decision (Freemius style): Allow on the opt-in screen and on the notice also shares the clicking admin's first name and email for the WPCreatix newsletter. NEW usage text usage-2026-12b-en: line 2 is the one small disclosure line shown under the sentence; the 'Never' bullet no longer says 'emails' (it says 'other users' emails'); covers adds 'contact'. usage-2026-12-en stays valid: sites that already answered keep it, and the settings toggle (which shares no email) grants it. Skip still sends nothing.",
     "2026-11-01 v1.2 owner decisions. Nothing is released, so texts are REPLACED under the same version labels: marketing-2026-12-en has a NEW text and hash; usage-2026-12-en is unchanged (same hash). wcxb_consent_texts is insert-only, so dev databases must be reset (wp wcxb reset --yes).",
     "Single opt-in everywhere (all countries): doi_email REMOVED (no confirmation email, no 'already subscribed, click to add' email, no welcome email). No success message says 'check your inbox' any more.",
@@ -142,17 +143,31 @@
     "done_yes": "Thanks. Updated.",
     "done_no": "OK. Nothing changes."
   },
-  "settings": {
+  "sharing_link": {
     "_notes": [
-      "Only three things: the usage toggle, 'See exactly what is sent', Delete my data (owner decision 4). No marketing toggle, no email or subscription status, no re-opt-in, no contact line: unsubscribe is the link in every email (owner decision 3)."
+      "Replaces the Data sharing settings panel (owner decision 2026-11-13, Freemius style). On the Plugins screen each active WPCreatix plugin row gets one action link next to Deactivate: link_opt_out while usage sharing is on, link_opt_in while it is off. Only for users who may decide (super admin on multisite) and have manage_options. Nothing on our settings pages any more; the newsletter card stays.",
+      "The link opens one small dialog (Esc closes, focus stays inside, focus returns to the link). Opt out mode: opt_out_title, opt_out_body, small links preview_link (the exact last request) and privacy_link, a quiet button_delete_data (its confirm step is delete_dialog). Buttons [Opt out] [Cancel], the same size; Opt out is a plain button, never red.",
+      "Opt in mode: opt_in_title, then line 1 of usage-2026-12-en (the plain usage text without the contact line, the same text the old settings toggle granted) and its bullets under details_label; preview_link shows the exact bodies Allow would send (no contact). Allow grants usage-2026-12-en and shares no name or email. Buttons [Allow] [Cancel], the same size.",
+      "Opting out never unsubscribes an email: the newsletter subscription stays on the server, and opt_out_body says so."
     ],
-    "section_title": "Data sharing",
-    "toggle_usage": "Share usage data with WPCreatix",
-    "shared_note": "This setting is shared by all WPCreatix plugins on this site.",
-    "usage_status_on": "On",
-    "usage_status_off": "Off",
-    "usage_off_notice": "Usage sharing is off. We will not send more data, and we delete this site's details and plugin list.",
-    "button_show_last_data": "See exactly what is sent",
+    "link_opt_out": "Opt out",
+    "link_opt_in": "Opt in",
+    "link_label_opt_out": "Opt out of usage sharing with WPCreatix",
+    "link_label_opt_in": "Opt in to usage sharing with WPCreatix",
+    "opt_out_title": "Stop sharing usage data?",
+    "opt_out_body": "This applies to all WPCreatix plugins on this site. It does not unsubscribe you from our emails.",
+    "opt_in_title": "Share usage data with WPCreatix?",
+    "details_label": "What we collect",
+    "preview_link": "See exactly what is sent",
+    "privacy_link": "Privacy policy",
+    "button_opt_out": "Opt out",
+    "button_allow": "Allow",
+    "button_cancel": "Cancel",
+    "button_close": "Close",
+    "button_busy": "Saving...",
+    "done_on": "Thanks! Usage sharing is on.",
+    "done_off": "Usage sharing is off. We will not send more data, and we delete this site's details and plugin list.",
+    "error": "Something went wrong. Please reload the page and try again.",
     "button_delete_data": "Delete my data",
     "delete_dialog": {
       "title": "Delete this site's data?",
@@ -341,11 +356,11 @@
     "from_email": "news@news.wpcreatix.com",
     "reply_to": "{contact_email}",
     "logo_alt": "WPCreatix",
-    "footer_why": "You get this because you signed up at {signup_place}.",
+    "footer_why": "You get this because you signed up for a WPCreatix plugin or to receive our email communications.",
     "footer_unsubscribe": "Unsubscribe",
     "footer_privacy": "Privacy policy",
     "footer_address": "WPCreatix · Wuzzify LLC · {postal_address}, Cairo, Egypt",
-    "footer_text_plain": "You get this because you signed up at {signup_place}.\nUnsubscribe: {unsubscribe_link}\nPrivacy policy: {privacy_url}\nWPCreatix · Wuzzify LLC · {postal_address}, Cairo, Egypt",
+    "footer_text_plain": "You get this because you signed up for a WPCreatix plugin or to receive our email communications.\nUnsubscribe: {unsubscribe_link}\nPrivacy policy: {privacy_url}\nWPCreatix · Wuzzify LLC · {postal_address}, Cairo, Egypt",
     "signup_place": {
       "plugin_box": "the {plugin_name} plugin",
       "website_form": "{site_name}",

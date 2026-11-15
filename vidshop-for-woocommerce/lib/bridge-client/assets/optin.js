@@ -1,5 +1,5 @@
 /**
- * WPCreatix Bridge client: opt-in screen, notice, preview dialog and data sharing panel (vanilla, no build step).
+ * WPCreatix Bridge client: opt-in screen, notice and preview dialog (vanilla, no build step).
  */
 ( function () {
 	'use strict';
@@ -136,42 +136,6 @@
 	}
 
 	/**
-	 * Settings toggle or erase: the server returns the new panel.
-	 *
-	 * @param {HTMLFormElement} form Form.
-	 * @return {void}
-	 */
-	function submitPanel( form ) {
-		var panel = form.closest( '[data-wcxbc-settings]' );
-		var question = form.getAttribute( 'data-wcxbc-confirm' );
-		var request;
-
-		// eslint-disable-next-line no-alert -- native confirm keeps the delete dialog dependency-free.
-		if ( question && ! window.confirm( question ) ) {
-			return;
-		}
-
-		request = send( form, {} );
-		busy( form, true );
-		request
-			.then( function ( data ) {
-				var holder = document.createElement( 'div' );
-
-				if ( ! data.html ) {
-					busy( form, false );
-					say( form, data.message );
-					return;
-				}
-
-				holder.innerHTML = data.html;
-				panel.replaceWith( holder.firstElementChild );
-			} )
-			.catch( function () {
-				busy( form, false );
-			} );
-	}
-
-	/**
 	 * Open the "what is sent" dialog and fill it with the exact bodies.
 	 *
 	 * @param {HTMLElement} button The link that opened it.
@@ -223,7 +187,7 @@
 		var form = event.target;
 		var kind = form && form.getAttribute ? form.getAttribute( 'data-wcxbc-form' ) : null;
 
-		if ( ! kind ) {
+		if ( 'optin' !== kind && 'notice' !== kind ) {
 			return;
 		}
 
@@ -231,18 +195,8 @@
 
 		if ( 'optin' === kind ) {
 			submitOptin( form, event.submitter );
-		} else if ( 'notice' === kind ) {
-			submitNotice( form, event.submitter );
 		} else {
-			submitPanel( form );
-		}
-	} );
-
-	document.addEventListener( 'change', function ( event ) {
-		var form = event.target.closest ? event.target.closest( '[data-wcxbc-form="usage"]' ) : null;
-
-		if ( form && 'checkbox' === event.target.type ) {
-			submitPanel( form );
+			submitNotice( form, event.submitter );
 		}
 	} );
 
