@@ -285,16 +285,18 @@ class Cloud_Client {
 		$payload .= $bytes . $eol;
 		$payload .= '--' . $boundary . '--' . $eol;
 
+		// No redirects: the bearer token must only go to the cloud host.
 		$response = wp_remote_post(
 			$this->base_url() . self::PATH_UPLOAD_IMAGE,
 			array(
-				'method'  => 'POST',
-				'timeout' => self::UPLOAD_TIMEOUT,
-				'headers' => array(
+				'method'      => 'POST',
+				'timeout'     => self::UPLOAD_TIMEOUT,
+				'redirection' => 0,
+				'headers'     => array(
 					'Authorization' => 'Bearer ' . $token,
 					'Content-Type'  => 'multipart/form-data; boundary=' . $boundary,
 				),
-				'body'    => $payload,
+				'body'        => $payload,
 			)
 		);
 
@@ -331,10 +333,12 @@ class Cloud_Client {
 			$headers['Authorization'] = 'Bearer ' . $opts['token'];
 		}
 
+		// No redirects: the bearer token must only go to the cloud host.
 		$args = array(
-			'method'  => $method,
-			'timeout' => self::TIMEOUT,
-			'headers' => $headers,
+			'method'      => $method,
+			'timeout'     => self::TIMEOUT,
+			'redirection' => 0,
+			'headers'     => $headers,
 		);
 
 		if ( isset( $opts['body'] ) ) {

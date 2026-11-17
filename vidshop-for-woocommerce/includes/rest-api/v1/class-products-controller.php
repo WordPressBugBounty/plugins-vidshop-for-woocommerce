@@ -7,6 +7,7 @@
 
 namespace VSFW\REST_API\V1;
 
+use VSFW\Database\Tables\Video_Product_Relationship_Table;
 use VSFW\Interfaces\WooCommerce;
 use VSFW\Models\Video_Product_Stats_Model;
 use VSFW\Models\Video_Event_Model;
@@ -179,7 +180,7 @@ class Products_Controller extends REST_Controller {
 
 		// Skip the view increment for admin storefront-builder previews.
 		if ( ! $request->get_param( 'preview' ) ) {
-			Video_Product_Stats_Model::increment_view( $video_id, $product_id, (int) $request->get_param( 'storefront_id' ) );
+			Video_Product_Stats_Model::increment_view( $video_id, $product_id, $this->public_storefront_id( $request->get_param( 'storefront_id' ) ) );
 		}
 
 		return new WP_REST_Response( $this->woocommerce->prepare_product( $product_id ) );
@@ -210,7 +211,7 @@ class Products_Controller extends REST_Controller {
 			return new WP_Error( 'variation_id_required', __( 'Variation ID is required for variable products.', 'vidshop-for-woocommerce' ), array( 'status' => 400 ) );
 		}
 
-		$storefront_id = (int) $request->get_param( 'storefront_id' );
+		$storefront_id = $this->public_storefront_id( $request->get_param( 'storefront_id' ) );
 
 		// Resolve the viewing session and queue the attribution BEFORE adding to the cart — the
 		// stamp is applied by a filter that WooCommerce runs inside add_to_cart().
@@ -291,19 +292,45 @@ class Products_Controller extends REST_Controller {
 		$video_id   = $request->get_param( 'video_id' );
 		$product    = $this->woocommerce->get_product( $product_id );
 		$video      = Video_Model::find( $video_id );
+		$is_private = $this->check_private_permission( $request );
 
-		if ( ! $product ) {
+		// Shoppers only reach products the store shows them; others answer like a missing id.
+		if ( ! $product || ( ! $is_private && ! $this->is_public_product( $product ) ) ) {
 			return new WP_Error( 'product_not_found', __( 'Product not found.', 'vidshop-for-woocommerce' ), array( 'status' => 404 ) );
 		}
 
-		if ( ! $video ) {
+		// Shoppers only reach published videos, like GET /videos/{id}.
+		if ( ! $video || ( ! $is_private && 'published' !== $video->status ) ) {
 			return new WP_Error( 'video_not_found', __( 'Video not found.', 'vidshop-for-woocommerce' ), array( 'status' => 404 ) );
+		}
+
+		// Shoppers only reach products tagged on that video, so product ids cannot be walked.
+		if ( ! $is_private && ! $this->is_video_product( (int) $video_id, (int) $product_id ) ) {
+			return new WP_Error( 'product_not_found', __( 'Product not found.', 'vidshop-for-woocommerce' ), array( 'status' => 404 ) );
 		}
 
 		return array(
 			'product' => $product,
 			'video'   => $video,
 		);
+	}
+
+	/**
+	 * Whether the product is tagged on the video.
+	 *
+	 * @param int $video_id   Video id.
+	 * @param int $product_id Product id.
+	 * @return bool
+	 */
+	protected function is_video_product( $video_id, $product_id ) {
+		global $wpdb;
+
+		$table = ( new Video_Product_Relationship_Table() )->get_full_table_name();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is ours; one indexed lookup per shopper request.
+		$found = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$table} WHERE video_id = %d AND product_id = %d LIMIT 1", $video_id, $product_id ) );
+
+		return null !== $found;
 	}
 
 	/**

@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: VidShop for WooCommerce 1.10.0\n"
+"Project-Id-Version: VidShop for WooCommerce 1.10.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/vidshop-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-15T14:35:25+00:00\n"
+"POT-Creation-Date: 2026-11-16T14:27:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: vidshop-for-woocommerce\n"
@@ -982,7 +982,7 @@ msgid "Product ID."
 msgstr ""
 
 #: includes/product-videos/product-editor/class-videos-route.php:82
-#: includes/rest-api/v1/class-products-controller.php:296
+#: includes/rest-api/v1/class-products-controller.php:297
 msgid "Product not found."
 msgstr ""
 
@@ -1056,15 +1056,15 @@ msgstr ""
 msgid "Product not added to cart."
 msgstr ""
 
-#: includes/rest-api/v1/class-products-controller.php:300
+#: includes/rest-api/v1/class-products-controller.php:301
 msgid "Video not found."
 msgstr ""
 
-#: includes/rest-api/v1/class-products-controller.php:322
+#: includes/rest-api/v1/class-products-controller.php:323
 msgid "Failed to remove item from cart."
 msgstr ""
 
-#: includes/rest-api/v1/class-products-controller.php:346
+#: includes/rest-api/v1/class-products-controller.php:347
 msgid "Failed to update quantity."
 msgstr ""
 
@@ -1119,9 +1119,8 @@ msgstr ""
 
 #: includes/rest-api/v1/class-storefronts-controller.php:258
 #: includes/rest-api/v1/class-storefronts-controller.php:324
-#: includes/rest-api/v1/class-videos-controller.php:602
-#: includes/rest-api/v1/class-videos-controller.php:677
-#: includes/rest-api/v1/class-videos-controller.php:834
+#: includes/rest-api/v1/class-videos-controller.php:684
+#: includes/rest-api/v1/class-videos-controller.php:849
 msgid "Validation failed"
 msgstr ""
 
@@ -1230,34 +1229,34 @@ msgstr ""
 msgid "Comma-separated list of video IDs."
 msgstr ""
 
-#: includes/rest-api/v1/class-videos-controller.php:595
+#: includes/rest-api/v1/class-videos-controller.php:602
 msgid "That thumbnail is no longer in the media library. Choose or upload another image."
 msgstr ""
 
-#: includes/rest-api/v1/class-videos-controller.php:597
+#: includes/rest-api/v1/class-videos-controller.php:604
 msgid "The thumbnail has to be an image file."
 msgstr ""
 
-#: includes/rest-api/v1/class-videos-controller.php:694
-#: includes/rest-api/v1/class-videos-controller.php:766
-#: includes/rest-api/v1/class-videos-controller.php:852
-#: includes/rest-api/v1/class-videos-controller.php:969
+#: includes/rest-api/v1/class-videos-controller.php:706
+#: includes/rest-api/v1/class-videos-controller.php:781
+#: includes/rest-api/v1/class-videos-controller.php:867
+#: includes/rest-api/v1/class-videos-controller.php:984
 msgid "Video not found"
 msgstr ""
 
-#: includes/rest-api/v1/class-videos-controller.php:866
+#: includes/rest-api/v1/class-videos-controller.php:881
 msgid "Failed to delete video"
 msgstr ""
 
-#: includes/rest-api/v1/class-videos-controller.php:882
+#: includes/rest-api/v1/class-videos-controller.php:897
 msgid "Failed to move video to trash"
 msgstr ""
 
-#: includes/rest-api/v1/class-videos-controller.php:973
+#: includes/rest-api/v1/class-videos-controller.php:988
 msgid "Video is not in trash"
 msgstr ""
 
-#: includes/rest-api/v1/class-videos-controller.php:990
+#: includes/rest-api/v1/class-videos-controller.php:1005
 msgid "Failed to restore video"
 msgstr ""
 

@@ -31,6 +31,11 @@ class Videos_Controller extends REST_Controller {
 	protected $rest_base = 'videos';
 
 	/**
+	 * Video fields only the admin sees; the storefront does not use them.
+	 */
+	const PRIVATE_FIELDS = array( 'created_by', 'deleted_by', 'deleted_at', 'ai_call_id', 'origin' );
+
+	/**
 	 * WooCommerce service
 	 *
 	 * @var WooCommerce
@@ -466,7 +471,7 @@ class Videos_Controller extends REST_Controller {
 
 		$videos = $query->paginate( $per_page, $page );
 
-		$this->prepare_list_products( $videos->items() );
+		$this->prepare_list_products( $videos->items(), ! $this->check_private_permission( $request ) );
 
 		// Load every thumbnail and video attachment in one go before the URL accessors run.
 		Video_Model::prime_attachments( $videos->items() );
@@ -492,7 +497,9 @@ class Videos_Controller extends REST_Controller {
 					 * @param array            $video_data Video as array.
 					 * @param \WP_REST_Request $request    Current REST request.
 					 */
-					return apply_filters( 'vsfw_video_response_data', $video_data, $request );
+					$video_data = apply_filters( 'vsfw_video_response_data', $video_data, $request );
+
+					return $this->public_video_data( $video_data, $request );
 				},
 				$result['data']
 			);
@@ -523,10 +530,11 @@ class Videos_Controller extends REST_Controller {
 	/**
 	 * Turn each listed video's product rows into the product data the feed shows.
 	 *
-	 * @param Video_Model[] $videos Page of videos with the `products` relation loaded.
+	 * @param Video_Model[] $videos      Page of videos with the `products` relation loaded.
+	 * @param bool          $public_only Drop products shoppers cannot see.
 	 * @return void
 	 */
-	private function prepare_list_products( array $videos ) {
+	private function prepare_list_products( array $videos, $public_only = true ) {
 		$product_ids = array();
 
 		foreach ( $videos as $video ) {
@@ -547,12 +555,20 @@ class Videos_Controller extends REST_Controller {
 
 			$video->set_relation(
 				'products',
-				array_filter(
-					array_map(
-						function ( $product ) {
-							return $this->woocommerce->prepare_simple_product( $product->ID );
-						},
-						$products
+				// array_values keeps a JSON list when a product is dropped.
+				array_values(
+					array_filter(
+						array_map(
+							function ( $product ) use ( $public_only ) {
+								// Load once; the check and the output share it.
+								$wc_product = $this->woocommerce->get_product( $product->ID );
+								if ( $public_only && ! $this->is_public_product( $wc_product ) ) {
+									return null;
+								}
+								return $this->woocommerce->prepare_simple_product( $product->ID, $wc_product ? $wc_product : null );
+							},
+							$products
+						)
 					)
 				)
 			);
@@ -599,7 +615,7 @@ class Videos_Controller extends REST_Controller {
 
 		return new WP_Error(
 			$code,
-			'' !== $e->getMessage() ? $e->getMessage() : __( 'Validation failed', 'vidshop-for-woocommerce' ),
+			$message,
 			array(
 				'status' => 400,
 				'errors' => array(
@@ -684,38 +700,46 @@ class Videos_Controller extends REST_Controller {
 	}
 
 	/**
-	 * Get item
+	 * Get one video. Shoppers only get published videos.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_item( $request ) {
-		$id    = $request->get_param( 'id' );
-		$video = Video_Model::find( $id );
+		$id         = $request->get_param( 'id' );
+		$video      = Video_Model::find( $id );
+		$is_private = $this->check_private_permission( $request );
 
-		if ( ! $video ) {
+		// Shoppers only see published videos; drafts and trash answer like a missing id.
+		if ( ! $video || ( ! $is_private && 'published' !== $video->status ) ) {
 			return new WP_Error( 'video_not_found', __( 'Video not found', 'vidshop-for-woocommerce' ), array( 'status' => 404 ) );
 		}
 		$woocommerce = $this->woocommerce;
 		$relations   = array(
 			'products' => array(
 				'columns' => array( 'ID' ),
-				'map'     => function ( $products ) use ( $woocommerce ) {
-					return array_filter(
-						array_map(
-							function ( $product_data ) use ( $woocommerce ) {
-								$product_id = $product_data->ID;
-								$product    = wc_get_product( $product_id );
-								if ( ! $product ) {
-									return null;
-								}
-								return $woocommerce->prepare_product( $product_id );
-							},
-							$products
+				'map'     => function ( $products ) use ( $woocommerce, $is_private ) {
+					return array_values(
+						array_filter(
+							array_map(
+								function ( $product_data ) use ( $woocommerce, $is_private ) {
+									$product_id = $product_data->ID;
+									$product    = $woocommerce->get_product( $product_id );
+									// Shoppers never see unpublished or password-protected products.
+									if ( ! $product || ( ! $is_private && ! $this->is_public_product( $product ) ) ) {
+										return null;
+									}
+									return $woocommerce->prepare_product( $product_id, $product );
+								},
+								$products
+							)
 						)
 					);
 				},
 			),
 		);
 
-		if ( $this->check_private_permission( $request ) ) {
+		if ( $is_private ) {
 			$relations['user'] = array(
 				'columns' => array( 'ID', 'display_name' ),
 			);
@@ -731,7 +755,26 @@ class Videos_Controller extends REST_Controller {
 		/** This filter is documented in includes/rest-api/v1/class-videos-controller.php */
 		$video_data = apply_filters( 'vsfw_video_response_data', $video_data, $request );
 
-		return new WP_REST_Response( $video_data, 200 );
+		return new WP_REST_Response( $this->public_video_data( $video_data, $request ), 200 );
+	}
+
+	/**
+	 * Drop the fields only the admin needs from a video sent to shoppers.
+	 *
+	 * @param array           $video_data Video as array.
+	 * @param WP_REST_Request $request    Current request.
+	 * @return array
+	 */
+	private function public_video_data( $video_data, $request ) {
+		if ( ! is_array( $video_data ) || $this->check_private_permission( $request ) ) {
+			return $video_data;
+		}
+
+		foreach ( self::PRIVATE_FIELDS as $field ) {
+			unset( $video_data[ $field ] );
+		}
+
+		return $video_data;
 	}
 
 	/**

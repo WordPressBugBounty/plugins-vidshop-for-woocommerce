@@ -242,7 +242,28 @@ class Video_Lookup {
 
 		$id = absint( $value );
 
-		return ( $id && 'product' === get_post_type( $id ) ) ? $id : 0;
+		return ( $id && 'product' === get_post_type( $id ) && static::can_show_product( $id ) ) ? $id : 0;
+	}
+
+	/**
+	 * Whether the current visitor may see a product picked by id: published, or one they can read.
+	 *
+	 * @param int $product_id Product id.
+	 * @return bool
+	 */
+	public static function can_show_product( $product_id ) {
+		$post = get_post( $product_id );
+
+		if ( ! $post ) {
+			return false;
+		}
+
+		// read_post is only "read" on a published post, so a password needs the password or edit rights.
+		if ( '' !== (string) $post->post_password ) {
+			return ! post_password_required( $post ) || current_user_can( 'edit_post', $post->ID );
+		}
+
+		return 'publish' === $post->post_status || current_user_can( 'read_post', $post->ID );
 	}
 
 	/**

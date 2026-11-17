@@ -84,15 +84,17 @@ class Settings implements Settings_Interface {
 	 * }
 	 */
 	public function get_currency_format() {
-		$settings = $this->get_all_settings();
+		// Clean on read too, so values saved by older versions are safe.
+		$settings = Price_Format::clean_all( $this->get_all_settings() );
 
 		$symbol = function_exists( 'get_woocommerce_currency_symbol' )
 			? html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8' )
 			: '';
 
 		$wc_position     = function_exists( 'get_option' ) ? get_option( 'woocommerce_currency_pos', 'left' ) : 'left';
-		$wc_thousand     = function_exists( 'wc_get_price_thousand_separator' ) ? wc_get_price_thousand_separator() : ',';
-		$wc_decimal      = function_exists( 'wc_get_price_decimal_separator' ) ? wc_get_price_decimal_separator() : '.';
+		// WooCommerce keeps entities like &nbsp; in its separators; decode, then clean like ours.
+		$wc_thousand     = function_exists( 'wc_get_price_thousand_separator' ) ? (string) Price_Format::separator( html_entity_decode( wc_get_price_thousand_separator(), ENT_QUOTES, 'UTF-8' ) ) : ',';
+		$wc_decimal      = function_exists( 'wc_get_price_decimal_separator' ) ? (string) Price_Format::separator( html_entity_decode( wc_get_price_decimal_separator(), ENT_QUOTES, 'UTF-8' ) ) : '.';
 		$wc_num_decimals = function_exists( 'wc_get_price_decimals' ) ? wc_get_price_decimals() : 2;
 
 		$position     = ( isset( $settings['currency_position'] ) && $settings['currency_position'] !== '' && $settings['currency_position'] !== null )

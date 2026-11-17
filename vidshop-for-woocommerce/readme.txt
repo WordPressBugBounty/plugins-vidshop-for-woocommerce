@@ -2,7 +2,7 @@
 Contributors: wpcreatix
 Donate link: https://wpcreatix.com/vidshop/
 Tags: shoppable videos, product videos, tiktok feed, video gallery, ai video generation
-Stable tag: 1.10.0
+Stable tag: 1.10.1
 Requires at least: 5.8
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -235,6 +235,27 @@ Privacy policy: https://wpcreatix.com/privacy-policy/
 
 == Changelog ==
 
+= 1.10.1 - Security and bug fixes =
+
+* **Fixed:** In WooCommerce’s new product editor, the browser console showed a warning that the "VidShop videos" script was loaded in the page header and must load in the footer. The script now loads in the footer, so the warning is gone. The VidShop videos section works as before.
+* **Security Fix:** Improved code security enforcement in product data handling. Thanks to Wordfence for the report.
+* **Security Fix:** Improved code security enforcement in video stats tracking.
+* **Security Fix:** Improved code security enforcement in price settings.
+* **Security Fix:** Improved code security enforcement in video data handling.
+* **Security Fix:** Improved code security enforcement in shortcode handling.
+* **Fixed:** Saving a video with a thumbnail that was deleted from the media library, or that is not an image, failed with a server error. You now get a clear message asking you to choose another image.
+* **Fixed:** If a feed's videos could not be loaded, the page showed an error instead of the feed, and a page cache could keep that broken page. The feed now loads empty in that case, and shows again on the next load.
+* **Fixed:** On desktop, the product row in the video player could only be moved by touch, so videos with more than two products hid the rest. The row now has arrows on desktop, and moves with a trackpad swipe or a mouse drag. You can turn the arrows off in VidShop > Settings.
+* **Fixed:** In the Carousel layout, the next arrow could keep scrolling after the last video was already showing, leaving empty space. It now stops at the last video, on left-to-right and right-to-left sites.
+* **Fixed:** In the full-screen player, the Down arrow key moved to the next video only once and then stopped. The Up and Down arrow keys now work on every press.
+* **Fixed:** Views and watch time from the last seconds before a shopper left the page were not saved. They are now sent when the shopper leaves the page or switches tabs.
+* **Fixed:** Pages with a video feed no longer load the lodash script (about 25 KB), so they load a little faster.
+* **Fixed:** The Checkout button in the player's cart opened checkout in a new tab. It now opens in the same tab.
+* **Fixed:** After adding, removing or changing the amount of a product in the player, the theme's header cart (or the WooCommerce Mini-Cart block) kept the old count until the page was reloaded. It now updates right away. Themes that open a side cart or an "added to cart" popup now do it when the shopper closes the player, so it no longer opens hidden behind the video.
+* **Fixed:** The player showed "Only N left in stock" even when WooCommerce's "Stock display format" was set to never show the amount. It now follows the "Only show when low" and "Never show" choices, for variations too. On the default choice the player looks the same as before.
+* **New:** Choose the stock message in the player: VidShop > Settings > Stock message in the player. "Auto" keeps today's look, "Same as WooCommerce" also shows "12 in stock", and "Never show" hides the number.
+* **New:** Choose where product links in the videos open: VidShop > Settings > Open product pages in. It starts on "New tab", so nothing changes until you pick "Same tab".
+
 = 1.10.0 - Videos on product pages =
 
 * **New:** Product page videos. Product pages can show the videos a product is tagged in, with no shortcode. Sites that update from an older version start with it off, so nothing changes until you turn it on in VidShop > Settings > Product page videos. New installs start with it on. Choose where they go: under the Add to cart button (the default), under the product images, or inside the product images as the first item. Products with no published video show nothing and load nothing extra. A product page shows up to 8 videos. If a product's description already has a VidShop shortcode or block for that product, the automatic videos stay off so they don't show twice.
@@ -435,6 +456,9 @@ Privacy policy: https://wpcreatix.com/privacy-policy/
 * Optimized for performance, security, and ease-of-use
 
 == Upgrade Notice ==
+
+= 1.10.1 =
+Security and bug fixes. Please update.
 
 = 1.10.0 =
 New: Product page videos. Your product pages do not change until you turn it on in VidShop > Settings > Product page videos.

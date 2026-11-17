@@ -44,10 +44,38 @@ class Editor_Block {
 
 		wp_register_style( self::STYLE, VSFW_PLUGIN_URL . 'assets/css/admin/product-editor-videos.css', array(), VSFW_VERSION );
 
+		$handle = $this->register_script( $dir );
+
 		$block = \Automattic\WooCommerce\Admin\Features\ProductBlockEditor\BlockRegistry::get_instance()->register_block_type_from_metadata( $dir );
 
-		if ( $block && function_exists( 'generate_block_asset_handle' ) ) {
-			wp_set_script_translations( generate_block_asset_handle( self::NAME, 'editorScript' ), 'vidshop-for-woocommerce', VSFW_PLUGIN_DIR . 'languages' );
+		if ( $block && $handle ) {
+			wp_set_script_translations( $handle, 'vidshop-for-woocommerce', VSFW_PLUGIN_DIR . 'languages' );
 		}
+	}
+
+	/**
+	 * Register the block's editorScript in the footer, where WooCommerce needs it, before block.json is read.
+	 *
+	 * @param string $dir Built block folder.
+	 * @return string Script handle, or '' when it could not be registered.
+	 */
+	protected function register_script( $dir ) {
+		if ( ! function_exists( 'generate_block_asset_handle' ) || ! file_exists( $dir . '/index.asset.php' ) ) {
+			return '';
+		}
+
+		$handle = generate_block_asset_handle( self::NAME, 'editorScript' );
+		$asset  = require $dir . '/index.asset.php';
+
+		// Core reuses a registered handle for "file:./index.js", so this keeps the footer flag.
+		wp_register_script(
+			$handle,
+			VSFW_PLUGIN_URL . 'dist/product-editor/index.js',
+			isset( $asset['dependencies'] ) ? $asset['dependencies'] : array(),
+			isset( $asset['version'] ) ? $asset['version'] : VSFW_VERSION,
+			true
+		);
+
+		return wp_script_is( $handle, 'registered' ) ? $handle : '';
 	}
 }

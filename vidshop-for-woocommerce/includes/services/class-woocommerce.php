@@ -16,6 +16,11 @@ use VSFW\Interfaces\Settings as Settings_Interface;
 class WooCommerce implements WooCommerce_Interface {
 
 	/**
+	 * On WooCommerce's default stock format, "Only N left" shows at this many or fewer (the player's look before 1.10.1).
+	 */
+	const DEFAULT_LOW_STOCK_HINT = 10;
+
+	/**
 	 * Settings service.
 	 *
 	 * @var Settings_Interface
@@ -197,7 +202,69 @@ class WooCommerce implements WooCommerce_Interface {
 			'stock_quantity'     => ( $product->managing_stock() && null !== $stock_qty ) ? (int) $stock_qty : null,
 			'max_quantity'       => ( $max < 0 ) ? -1 : (int) $max,
 			'sold_individually'  => $product->is_sold_individually(),
+			'stock_display'      => $this->get_stock_display( $product ),
 		);
+	}
+
+	/**
+	 * How the stock amount shows in the player.
+	 *
+	 * Follows the "Stock message" setting:
+	 * - auto (default): WooCommerce's "never" and "only when low" win; on WooCommerce's default
+	 *   the player keeps its old look, "Only N left" at 10 or fewer.
+	 * - woocommerce: exactly like WooCommerce's product page, including "12 in stock".
+	 * - never: no number at all.
+	 * Returns 'low' ("Only 3 left in stock"), 'amount' ("12 in stock") or 'none'.
+	 *
+	 * @param \WC_Product $product Product or variation.
+	 *
+	 * @return string
+	 */
+	protected function get_stock_display( $product ) {
+		$stock_qty = $product->get_stock_quantity();
+
+		// No real ceiling to show: unmanaged, sold out, or backorders keep it buyable.
+		if ( ! $product->managing_stock() || null === $stock_qty || $stock_qty <= 0 || ! $product->is_in_stock() || $product->backorders_allowed() ) {
+			return 'none';
+		}
+
+		$mode   = $this->settings->get_setting( 'stock_message', 'auto' );
+		$format = get_option( 'woocommerce_stock_format', '' );
+
+		if ( 'never' === $mode || 'no_amount' === $format ) {
+			return 'none';
+		}
+
+		$is_woo_low = (int) $stock_qty <= $this->get_low_stock_amount( $product );
+
+		if ( 'low_amount' === $format ) {
+			return $is_woo_low ? 'low' : 'none';
+		}
+
+		if ( 'woocommerce' === $mode ) {
+			return $is_woo_low ? 'low' : 'amount';
+		}
+
+		// Auto on WooCommerce's default ("always show"): the player's old look.
+		return (int) $stock_qty <= self::DEFAULT_LOW_STOCK_HINT ? 'low' : 'none';
+	}
+
+	/**
+	 * The low stock threshold WooCommerce uses for this product.
+	 *
+	 * @param \WC_Product $product Product or variation.
+	 *
+	 * @return int
+	 */
+	protected function get_low_stock_amount( $product ) {
+		if ( function_exists( 'wc_get_low_stock_amount' ) ) {
+			return (int) wc_get_low_stock_amount( $product );
+		}
+
+		// Same fallback chain on WooCommerce versions without the helper.
+		$amount = method_exists( $product, 'get_low_stock_amount' ) ? $product->get_low_stock_amount() : '';
+
+		return '' === $amount || null === $amount ? (int) get_option( 'woocommerce_notify_low_stock_amount', 2 ) : (int) $amount;
 	}
 
 	/**
@@ -243,12 +310,13 @@ class WooCommerce implements WooCommerce_Interface {
 	/**
 	 * Prepare simple product.
 	 *
-	 * @param int $product_id Product ID.
+	 * @param int              $product_id Product ID.
+	 * @param \WC_Product|null $product    Product already loaded, to skip a second load.
 	 *
 	 * @return array
 	 */
-	public function prepare_simple_product( $product_id ) {
-		$product = wc_get_product( $product_id );
+	public function prepare_simple_product( $product_id, $product = null ) {
+		$product = $product instanceof \WC_Product ? $product : wc_get_product( $product_id );
 		if ( ! $product ) {
 			return array();
 		}
@@ -277,12 +345,13 @@ class WooCommerce implements WooCommerce_Interface {
 	/**
 	 * Prepare stream products.
 	 *
-	 * @param int $product_id Product ID.
+	 * @param int              $product_id Product ID.
+	 * @param \WC_Product|null $product    Product already loaded, to skip a second load.
 	 *
 	 * @return array
 	 */
-	public function prepare_product( $product_id ) {
-		$product = wc_get_product( $product_id );
+	public function prepare_product( $product_id, $product = null ) {
+		$product = $product instanceof \WC_Product ? $product : wc_get_product( $product_id );
 		if ( ! $product ) {
 			return array();
 		}

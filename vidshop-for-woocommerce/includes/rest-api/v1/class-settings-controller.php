@@ -9,6 +9,7 @@ namespace VSFW\REST_API\V1;
 
 use VSFW\Interfaces\Settings;
 use VSFW\Product_Videos\Options;
+use VSFW\Services\Price_Format;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -85,6 +86,20 @@ class Settings_Controller extends REST_Controller {
 					'type'        => 'boolean',
 					'description' => 'Allow anonymous likes',
 				),
+				'product_row_arrows'      => array(
+					'type'        => 'boolean',
+					'description' => 'Show arrows on the product row in the video player on desktop.',
+				),
+				'product_link_target'     => array(
+					'type'        => 'string',
+					'description' => 'Open product pages in the same tab or a new tab.',
+					'enum'        => array( 'same', 'new' ),
+				),
+				'stock_message'           => array(
+					'type'        => 'string',
+					'description' => 'Stock message in the player: auto (VidShop look, respects WooCommerce never/low), woocommerce (exactly like WooCommerce) or never.',
+					'enum'        => array( 'auto', 'woocommerce', 'never' ),
+				),
 				'currency_position'       => array(
 					'type'        => 'string',
 					'description' => 'Currency position. Empty string means inherit from WooCommerce.',
@@ -120,6 +135,9 @@ class Settings_Controller extends REST_Controller {
 			'default'    => array_merge(
 				array(
 					'allow_anonymous_likes' => false,
+					'product_row_arrows'    => true,
+					'product_link_target'   => 'new',
+					'stock_message'         => 'auto',
 					'currency_position'     => '',
 					'price_thousand_sep'    => null,
 					'price_decimal_sep'     => null,
@@ -143,9 +161,36 @@ class Settings_Controller extends REST_Controller {
 		$schema   = $this->get_schema();
 		$default  = $schema['default'];
 		$settings = $this->settings->get_all_settings();
-		$settings = wp_parse_args( $settings, $default );
+		$settings = Price_Format::clean_all( wp_parse_args( $settings, $default ) );
 
 		return new WP_REST_Response( $settings );
+	}
+
+	/**
+	 * Clean one setting before it is saved.
+	 *
+	 * @param string $key   Setting key.
+	 * @param mixed  $value Raw value.
+	 * @return mixed
+	 */
+	private function sanitize_setting( $key, $value ) {
+		if ( 'allow_anonymous_likes' === $key || 'product_row_arrows' === $key ) {
+			return rest_sanitize_boolean( $value );
+		}
+
+		if ( 'product_link_target' === $key ) {
+			return 'same' === $value ? 'same' : 'new';
+		}
+
+		if ( 'stock_message' === $key ) {
+			return in_array( $value, array( 'woocommerce', 'never' ), true ) ? $value : 'auto';
+		}
+
+		if ( Price_Format::handles( $key ) ) {
+			return Price_Format::sanitize( $key, $value );
+		}
+
+		return Options::sanitize( $key, $value );
 	}
 
 	/**
@@ -165,8 +210,7 @@ class Settings_Controller extends REST_Controller {
 		$params   = $request->get_param( 'settings' );
 		foreach ( (array) $params as $key => $value ) {
 			if ( array_key_exists( $key, $default ) ) {
-				// Product page keys are cleaned; the others are stored as before.
-				$settings[ $key ] = Options::sanitize( $key, $value );
+				$settings[ $key ] = $this->sanitize_setting( $key, $value );
 			}
 		}
 

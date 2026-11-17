@@ -36,20 +36,22 @@ interface WooCommerce {
 	/**
 	 * Prepare product.
 	 *
-	 * @param int $product_id Product ID.
+	 * @param int              $product_id Product ID.
+	 * @param \WC_Product|null $product    Product already loaded, to skip a second load.
 	 *
 	 * @return array
 	 */
-	public function prepare_product( $product_id );
+	public function prepare_product( $product_id, $product = null );
 
 	/**
 	 * Prepare simple product.
 	 *
-	 * @param int $product_id Product ID.
+	 * @param int              $product_id Product ID.
+	 * @param \WC_Product|null $product    Product already loaded, to skip a second load.
 	 *
 	 * @return array
 	 */
-	public function prepare_simple_product( $product_id );
+	public function prepare_simple_product( $product_id, $product = null );
 
 	/**
 	 * Load many products into the WordPress caches before they are prepared one by one.

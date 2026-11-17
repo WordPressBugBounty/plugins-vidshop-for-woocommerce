@@ -193,6 +193,8 @@ class Storefronts_Controller extends REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_items( $request ) {
+		global $wpdb;
+
 		$page     = $request->get_param( 'page' );
 		$per_page = $request->get_param( 'per_page' );
 		$search   = $request->get_param( 'search' );
@@ -203,7 +205,7 @@ class Storefronts_Controller extends REST_Controller {
 		$query = Storefront_Model::query();
 
 		if ( $search ) {
-			$query->where( 'name', 'like', '%' . $search . '%' );
+			$query->where( 'name', 'like', '%' . $wpdb->esc_like( $search ) . '%' );
 		}
 
 		if ( $status ) {

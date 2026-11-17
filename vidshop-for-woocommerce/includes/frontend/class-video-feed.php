@@ -70,10 +70,17 @@ class Video_Feed {
 
 		$request = new \WP_REST_Request( 'GET', '/vsfw/v1/videos' );
 		$request->set_query_params( $params );
-		$response      = rest_do_request( $request );
-		$response_data = ( $response instanceof \WP_REST_Response ) ? $response->get_data() : array();
+		$response = rest_do_request( $request );
 
-		return $response_data['data'] ?? array();
+		// A failed read gives an empty feed, so a cached page never keeps a broken list.
+		if ( ! ( $response instanceof \WP_REST_Response ) || $response->is_error() ) {
+			return array();
+		}
+
+		$response_data = $response->get_data();
+		$videos        = is_array( $response_data ) && isset( $response_data['data'] ) ? $response_data['data'] : array();
+
+		return is_array( $videos ) && ( array() === $videos || wp_is_numeric_array( $videos ) ) ? $videos : array();
 	}
 
 	/**

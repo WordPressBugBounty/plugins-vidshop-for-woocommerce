@@ -730,13 +730,8 @@ abstract class Model implements \JsonSerializable {
 				if ( is_string( $value ) ) {
 					$decoded = json_decode( $value, true );
 
-					if ( is_array( $decoded ) ) {
-						return $decoded;
-					}
-
-					$unserialized = maybe_unserialize( $value );
-
-					return is_array( $unserialized ) ? $unserialized : array();
+					// Stored as JSON only; never unserialize, a stored object could run code.
+					return is_array( $decoded ) ? $decoded : array();
 				}
 
 				return array();
