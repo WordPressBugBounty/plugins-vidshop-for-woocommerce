@@ -88,8 +88,8 @@ class Ai_Generation_Service {
 	 * @return array|\WP_Error { generation_id, ai_call_id, status, estimated_seconds } or WP_Error.
 	 */
 	public function generate( array $input ) {
-		$token = $this->connection->get_token();
-		if ( ! $token ) {
+		// Each cloud call below goes through authed_request, which swaps a dead key for a new one.
+		if ( ! $this->connection->get_token() ) {
 			return new \WP_Error( 'not_connected', __( 'Connect your WPCreatix account first.', 'vidshop-for-woocommerce' ), array( 'status' => 401 ) );
 		}
 
@@ -119,7 +119,13 @@ class Ai_Generation_Service {
 			);
 		}
 		if ( $has_image ) {
-			$uploaded = $this->client->upload_image( $token, get_attached_file( $thumb_id ), get_post_mime_type( $thumb_id ) ?: 'image/jpeg' );
+			$file     = get_attached_file( $thumb_id );
+			$mime     = get_post_mime_type( $thumb_id ) ?: 'image/jpeg';
+			$uploaded = $this->connection->authed_request(
+				function ( $token ) use ( $file, $mime ) {
+					return $this->client->upload_image( $token, $file, $mime );
+				}
+			);
 			if ( is_wp_error( $uploaded ) ) {
 				return $uploaded;
 			}
@@ -127,7 +133,12 @@ class Ai_Generation_Service {
 		}
 
 		// Upsert the product into the cloud catalog (with our R2 image) so the productId path is grounded.
-		$synced = $this->client->sync_products( $token, array( $this->build_catalog_product( $product, $product_id, $image_url ) ) );
+		$catalog = array( $this->build_catalog_product( $product, $product_id, $image_url ) );
+		$synced  = $this->connection->authed_request(
+			function ( $token ) use ( $catalog ) {
+				return $this->client->sync_products( $token, $catalog );
+			}
+		);
 		if ( is_wp_error( $synced ) ) {
 			return $synced;
 		}
@@ -146,7 +157,11 @@ class Ai_Generation_Service {
 			$payload['imageUrl'] = $image_url;
 		}
 
-		$video = $this->client->generate( $token, $payload );
+		$video = $this->connection->authed_request(
+			function ( $token ) use ( $payload ) {
+				return $this->client->generate( $token, $payload );
+			}
+		);
 		if ( is_wp_error( $video ) ) {
 			return $video;
 		}

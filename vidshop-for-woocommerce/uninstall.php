@@ -36,3 +36,6 @@ if ( is_multisite() ) {
 } else {
 	vsfw_uninstall_cloud_connection();
 }
+
+// Leftover dismissal flag from the ended 2026 sale notice.
+delete_metadata( 'user', 0, 'vsfw_bf26_notice_dismissed', '', true );

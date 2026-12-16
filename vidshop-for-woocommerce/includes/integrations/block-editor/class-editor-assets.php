@@ -96,8 +96,17 @@ class Editor_Assets {
 			);
 		}
 
+		$choices = array();
+		foreach ( Feed_Choices::extra_choices() as $key => $label ) {
+			$choices[] = array(
+				'key'   => $key,
+				'label' => $label,
+			);
+		}
+
 		$data = array(
 			'feeds'          => $feeds,
+			'choices'        => $choices,
 			'canManage'      => $can_manage,
 			'newFeedUrl'     => $can_manage ? Feed_Choices::new_feed_url() : '',
 			// Lets the editor link feeds it fetched after load.

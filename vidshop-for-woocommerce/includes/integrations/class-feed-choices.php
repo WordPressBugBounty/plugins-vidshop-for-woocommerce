@@ -49,19 +49,66 @@ class Feed_Choices {
 	}
 
 	/**
-	 * Shortcode for a widget value: a feed id or CURRENT_PRODUCT.
+	 * Extra choices add-ons list after the saved feeds, as key => label.
 	 *
-	 * @param int|string $value Feed id or CURRENT_PRODUCT.
+	 * Keys are lowercase words (letters, digits, dashes), never a number and never CURRENT_PRODUCT.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function extra_choices() {
+		/**
+		 * Filters the extra choices the block, Elementor and Divi feed lists show after the saved feeds.
+		 *
+		 * @param array<string, string> $choices Key => label, for example 'video-shop' => 'Video shop page'.
+		 */
+		$raw     = (array) apply_filters( 'vsfw_builder_feed_choices', array() );
+		$choices = array();
+
+		foreach ( $raw as $key => $label ) {
+			$key = is_string( $key ) ? sanitize_key( $key ) : '';
+			if ( '' === $key || ctype_digit( $key ) || self::CURRENT_PRODUCT === $key || ! is_scalar( $label ) ) {
+				continue;
+			}
+			$choices[ $key ] = wp_strip_all_tags( (string) $label );
+		}
+
+		return $choices;
+	}
+
+	/**
+	 * Whether a value is one of the extra choices.
+	 *
+	 * @param mixed $value Widget value.
+	 * @return bool
+	 */
+	public static function is_extra_choice( $value ) {
+		return is_string( $value ) && '' !== $value && array_key_exists( $value, self::extra_choices() );
+	}
+
+	/**
+	 * Shortcode for a widget value: a feed id, CURRENT_PRODUCT or an extra choice key.
+	 *
+	 * @param int|string $value Feed id, CURRENT_PRODUCT or extra choice key.
 	 * @return string Empty when nothing is chosen.
 	 */
 	public static function shortcode( $value ) {
 		if ( self::CURRENT_PRODUCT === $value ) {
-			return '[vidshop product="current"]';
+			$shortcode = '[vidshop product="current"]';
+		} elseif ( is_string( $value ) && ! ctype_digit( $value ) ) {
+			// Extra choices have no shortcode of their own; the add-on gives it below.
+			$shortcode = '';
+		} else {
+			$id        = absint( $value );
+			$shortcode = $id ? sprintf( '[vidshop id="%d"]', $id ) : '';
 		}
 
-		$id = absint( $value );
-
-		return $id ? sprintf( '[vidshop id="%d"]', $id ) : '';
+		/**
+		 * Filters the shortcode a builder widget renders for its chosen value.
+		 *
+		 * @param string     $shortcode Shortcode, or '' for nothing.
+		 * @param int|string $value     Feed id, CURRENT_PRODUCT or an extra choice key.
+		 */
+		return (string) apply_filters( 'vsfw_builder_choice_shortcode', $shortcode, $value );
 	}
 
 	/**

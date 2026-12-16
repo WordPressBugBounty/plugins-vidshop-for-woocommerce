@@ -117,6 +117,7 @@ class Divi5_Assets {
 			'metadata'    => self::metadata( $current ),
 			'options'     => $options,
 			'feeds'       => (object) Feed_Choices::feeds(),
+			'choices'     => (object) Feed_Choices::extra_choices(),
 			'previewUrl'  => Preview_Frame::base_url(),
 			'productId'   => $product_id,
 			'newFeedUrl'  => Feed_Choices::new_feed_url(),

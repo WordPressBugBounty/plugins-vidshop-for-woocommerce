@@ -2,9 +2,9 @@
 Contributors: wpcreatix
 Donate link: https://wpcreatix.com/vidshop/
 Tags: shoppable videos, product videos, tiktok feed, video gallery, ai video generation
-Stable tag: 1.10.1
+Stable tag: 1.11.0
 Requires at least: 5.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -235,10 +235,22 @@ Privacy policy: https://wpcreatix.com/privacy-policy/
 
 == Changelog ==
 
+= 1.11.0 - Full-Page Video Shop support, security and bug fixes =
+
+* **Security Fix:** Hardened the VidShop admin screens.
+* **New:** Support for the new Full-Page Video Shop layout in VidShop Pro.
+* **Improved:** Inline and Stories feeds now load only when they come near the screen, so pages load faster.
+* **Improved:** The admin screens fit better on phones.
+* **Fixed:** After a Pro license expired and was renewed, AI video generation could keep failing with "Authentication required". The site now reconnects on its own, or tells you how to reconnect.
+* **Fixed:** On some sites, feeds showed "No videos available" to visitors who were not logged in. Feeds now show their videos to everyone.
+* **Fixed:** In the Grid and Carousel layouts, video cards could lose their tall 9:16 shape on wide columns. They now keep it.
+* **Fixed:** A feed added to the page after it loaded (for example inside a tab or popup) did not start.
+* **Removed:** The limited-time offer card and notice, now that the offer has ended.
+
 = 1.10.1 - Security and bug fixes =
 
 * **Fixed:** In WooCommerce’s new product editor, the browser console showed a warning that the "VidShop videos" script was loaded in the page header and must load in the footer. The script now loads in the footer, so the warning is gone. The VidShop videos section works as before.
-* **Security Fix:** Improved code security enforcement in product data handling. Thanks to Wordfence for the report.
+* **Security Fix:** Improved code security enforcement in product data handling.
 * **Security Fix:** Improved code security enforcement in video stats tracking.
 * **Security Fix:** Improved code security enforcement in price settings.
 * **Security Fix:** Improved code security enforcement in video data handling.
@@ -456,6 +468,9 @@ Privacy policy: https://wpcreatix.com/privacy-policy/
 * Optimized for performance, security, and ease-of-use
 
 == Upgrade Notice ==
+
+= 1.11.0 =
+Security and bug fixes. Please update.
 
 = 1.10.1 =
 Security and bug fixes. Please update.

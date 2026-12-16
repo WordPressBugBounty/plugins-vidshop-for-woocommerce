@@ -49,7 +49,12 @@ class Preview_Frame {
 			return sprintf( '[vidshop product="%d"]', $product );
 		}
 
-		return Feed_Choices::shortcode( isset( $query['feed'] ) ? absint( $query['feed'] ) : 0 );
+		$feed = isset( $query['feed'] ) && is_scalar( $query['feed'] ) ? sanitize_key( (string) $query['feed'] ) : '';
+		if ( Feed_Choices::is_extra_choice( $feed ) ) {
+			return Feed_Choices::shortcode( $feed );
+		}
+
+		return Feed_Choices::shortcode( absint( $feed ) );
 	}
 
 	/**

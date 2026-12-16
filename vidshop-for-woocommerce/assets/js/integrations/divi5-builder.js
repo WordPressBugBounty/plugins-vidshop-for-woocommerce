@@ -21,14 +21,14 @@
 	var PREFIX = 'feed-';
 
 	/**
-	 * Feed id string, CURRENT or '' for a saved value ("feed-12", "12" or CURRENT).
+	 * Feed id string, CURRENT, an add-on choice key or '' for a saved value ("feed-12", "12" or CURRENT).
 	 *
 	 * @param {*} value Saved value.
 	 * @return {string} Normalized value.
 	 */
 	function normalize( value ) {
 		value = 'string' === typeof value || 'number' === typeof value ? String( value ).trim() : '';
-		if ( CURRENT === value ) {
+		if ( CURRENT === value || ( data.choices && data.choices[ value ] ) ) {
 			return value;
 		}
 		if ( 0 === value.indexOf( PREFIX ) ) {
@@ -127,6 +127,16 @@
 				null,
 				h( 'div', { className: 'vsfw-divi-toolbar' }, h( 'span', null, data.i18n.feedLabel.replace( '%s', data.i18n.current ) ) ),
 				h( Frame, { src: data.previewUrl + '&product=' + data.productId } )
+			);
+		}
+
+		// An add-on choice previews through its own shortcode.
+		if ( data.choices && data.choices[ value ] ) {
+			return h(
+				'div',
+				null,
+				h( 'div', { className: 'vsfw-divi-toolbar' }, h( 'span', null, data.i18n.feedLabel.replace( '%s', data.choices[ value ] ) ) ),
+				h( Frame, { src: data.previewUrl + '&feed=' + encodeURIComponent( value ) } )
 			);
 		}
 

@@ -376,6 +376,8 @@ class WooCommerce implements WooCommerce_Interface {
 				'attributes'      => $this->get_product_attributes( $product ),
 				'variations'      => $this->get_product_variations( $product ),
 			),
+			// The store's default choice (attribute => option slug); empty for other types.
+			array( 'default_attributes' => (object) ( $product->is_type( 'variable' ) ? $product->get_default_attributes() : array() ) ),
 			$this->get_stock_info( $product )
 		);
 	}

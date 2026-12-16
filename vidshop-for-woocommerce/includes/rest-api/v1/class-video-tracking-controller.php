@@ -183,10 +183,35 @@ class Video_Tracking_Controller extends REST_Controller {
 		$settings = get_option( Settings::OPTION_NAME );
 		$settings = is_array( $settings ) ? $settings : array();
 
+		$types = array( 'view' );
 		if ( is_user_logged_in() || rest_sanitize_boolean( $settings['allow_anonymous_likes'] ?? false ) ) {
-			return array( 'view', 'like' );
+			$types[] = 'like';
 		}
 
-		return array( 'view' );
+		/**
+		 * Filters the event types a shopper's browser may send to /videos/track.
+		 *
+		 * @param string[] $types Allowed types; `view`, plus `like` when likes are allowed.
+		 */
+		$types = (array) apply_filters( 'vsfw_video_event_types', $types );
+
+		return self::clean_event_types( $types );
+	}
+
+	/**
+	 * Keep only names that fit the event column: lowercase letters, digits and underscores.
+	 *
+	 * @param array $types Raw event types.
+	 * @return string[]
+	 */
+	public static function clean_event_types( array $types ) {
+		$clean = array();
+		foreach ( $types as $type ) {
+			if ( is_string( $type ) && preg_match( '/^[a-z0-9_]{1,32}$/', $type ) ) {
+				$clean[] = $type;
+			}
+		}
+
+		return array_values( array_unique( $clean ) );
 	}
 }

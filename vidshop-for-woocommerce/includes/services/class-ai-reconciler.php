@@ -103,8 +103,7 @@ class Ai_Reconciler {
 				)
 			);
 
-			$token = $this->connection->get_token();
-			if ( ! $token ) {
+			if ( ! $this->connection->get_token() ) {
 				return;
 			}
 
@@ -120,7 +119,12 @@ class Ai_Reconciler {
 			$imported = 0;
 
 			foreach ( (array) $rows as $row ) {
-				$video = $this->client->get_video( $token, (int) $row->ai_call_id );
+				$ai_call_id = (int) $row->ai_call_id;
+				$video      = $this->connection->authed_request(
+					function ( $token ) use ( $ai_call_id ) {
+						return $this->client->get_video( $token, $ai_call_id );
+					}
+				);
 
 				if ( is_wp_error( $video ) ) {
 					// Revoked token → stop the whole pass (reconnect needed). Other errors → throttle + move on.
@@ -181,6 +185,19 @@ class Ai_Reconciler {
 						do_action( 'vsfw_video_saved', $model, null, 'ai_import' );
 					} catch ( \Throwable $e ) {
 						// A misbehaving add-on hook must not abort the import pass; the row is already imported, so swallow.
+					}
+
+					// Add-ons read extra cloud fields (such as a mobile copy) from the same answer.
+					try {
+						/**
+						 * Fires after a cloud video is imported as a local video.
+						 *
+						 * @param \VSFW\Models\Video_Model $model The imported video.
+						 * @param array                    $video The cloud answer for that video.
+						 */
+						do_action( 'vsfw_ai_video_imported', $model, is_array( $video ) ? $video : array() );
+					} catch ( \Throwable $e ) {
+						// Same rule as above: the import is done, a hook error must not undo it.
 					}
 				} elseif ( 'failed' === $status ) {
 					// Mirror the cloud's typed failure code + merchant-safe reason onto the local row so the

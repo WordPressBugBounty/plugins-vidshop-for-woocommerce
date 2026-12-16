@@ -53,11 +53,6 @@ class Ai_Promo_Notice {
 			return;
 		}
 
-		// On VidShop's own screens the Black Friday card takes this slot while it shows.
-		if ( $on_vsfw && Promotions\Black_Friday::is_visible() ) {
-			return;
-		}
-
 		// Don't promote on the Add New screen — that's where the CTA already leads.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$path = isset( $_GET['path'] ) ? sanitize_text_field( wp_unslash( $_GET['path'] ) ) : '';

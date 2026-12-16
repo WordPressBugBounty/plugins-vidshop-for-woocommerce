@@ -154,11 +154,6 @@ class Review_Notice {
 			return;
 		}
 
-		// Paused while the Black Friday card shows; one ask at a time.
-		if ( Promotions\Black_Friday::is_visible() ) {
-			return;
-		}
-
 		// Keep the ask off random admin screens.
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		if ( ! $screen || ! in_array( $screen->id, self::ALLOWED_SCREENS, true ) ) {

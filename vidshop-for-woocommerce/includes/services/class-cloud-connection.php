@@ -316,18 +316,34 @@ class Cloud_Connection {
 
 		// 401 on a previously-working token → attempt a single silent Pro re-exchange.
 		if ( ! $this->can_reexchange() ) {
-			return $result;
-		}
-
-		$reexchanged = $this->connect_pro();
-		if ( is_wp_error( $reexchanged ) ) {
-			// No license / re-exchange failed → surface the original 401 so the UI prompts a reconnect.
-			return $result;
+			return $this->reconnect_needed( $result );
 		}
 
 		$this->stamp_reexchange();
+		$reexchanged = $this->connect_pro();
+		if ( is_wp_error( $reexchanged ) ) {
+			return $this->reconnect_needed( $reexchanged );
+		}
+
 		$token = $this->get_token();
-		return $token ? $call( $token ) : $result;
+		return $token ? $call( $token ) : $this->reconnect_needed( $result );
+	}
+
+	/**
+	 * The error shown when the cloud no longer accepts this site's key and no new key could be had.
+	 *
+	 * @param \WP_Error $cause The cloud error behind it, kept as error data for debugging.
+	 * @return \WP_Error
+	 */
+	private function reconnect_needed( $cause ) {
+		return new \WP_Error(
+			'reconnect_needed',
+			__( 'Your WPCreatix AI connection has expired. On the Account page, click Disconnect, then connect again.', 'vidshop-for-woocommerce' ),
+			array(
+				'status' => 401,
+				'cause'  => $cause->get_error_message(),
+			)
+		);
 	}
 
 	/**

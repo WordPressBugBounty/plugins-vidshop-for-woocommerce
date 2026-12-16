@@ -36,6 +36,10 @@ class Module_View {
 			$options[ Feed_Choices::CURRENT_PRODUCT ] = esc_html__( 'This product\'s videos', 'vidshop-for-woocommerce' );
 		}
 
+		foreach ( Feed_Choices::extra_choices() as $key => $label ) {
+			$options[ $key ] = esc_html( $label );
+		}
+
 		return $options;
 	}
 
@@ -65,7 +69,7 @@ class Module_View {
 	public static function normalize( $value ) {
 		$value = is_scalar( $value ) ? trim( (string) $value ) : '';
 
-		if ( Feed_Choices::CURRENT_PRODUCT === $value ) {
+		if ( Feed_Choices::CURRENT_PRODUCT === $value || Feed_Choices::is_extra_choice( $value ) ) {
 			return $value;
 		}
 

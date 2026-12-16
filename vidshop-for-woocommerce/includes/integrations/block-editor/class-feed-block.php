@@ -182,6 +182,13 @@ class Feed_Block {
 			return '' === trim( $html ) ? self::status( 'no-videos' ) : $html;
 		}
 
+		// An add-on choice previews through its own shortcode.
+		if ( Feed_Choices::is_extra_choice( $value ) ) {
+			$html = $this->preview_shortcode( $value );
+
+			return '' === trim( $html ) ? self::status( 'no-videos' ) : $html;
+		}
+
 		$feed = Storefront_Model::find( (int) $value );
 
 		if ( ! $feed || 'trash' === $feed->status ) {
@@ -220,7 +227,7 @@ class Feed_Block {
 	}
 
 	/**
-	 * Clean block value: a feed id, CURRENT_PRODUCT or ''.
+	 * Clean block value: a feed id, CURRENT_PRODUCT, an extra choice key or ''.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return int|string
@@ -228,7 +235,7 @@ class Feed_Block {
 	public static function value( $attributes ) {
 		$raw = isset( $attributes[ self::ATTR ] ) && is_scalar( $attributes[ self::ATTR ] ) ? trim( (string) $attributes[ self::ATTR ] ) : '';
 
-		if ( Feed_Choices::CURRENT_PRODUCT === $raw ) {
+		if ( Feed_Choices::CURRENT_PRODUCT === $raw || Feed_Choices::is_extra_choice( $raw ) ) {
 			return $raw;
 		}
 

@@ -41,7 +41,7 @@ class Video_Feed {
 	}
 
 	/**
-	 * Fetch published videos through the internal REST endpoint.
+	 * Fetch published videos for a feed.
 	 *
 	 * @param array|null   $ids           Optional explicit video ids, kept in this order.
 	 * @param string       $orderby       Order by field.
@@ -70,17 +70,72 @@ class Video_Feed {
 
 		$request = new \WP_REST_Request( 'GET', '/vsfw/v1/videos' );
 		$request->set_query_params( $params );
-		$response = rest_do_request( $request );
+		$videos = self::videos_from( rest_do_request( $request ) );
 
-		// A failed read gives an empty feed, so a cached page never keeps a broken list.
+		if ( $videos ) {
+			return $videos;
+		}
+
+		// Fall back to a direct read.
+		return self::videos_from( self::read_videos( $params ) );
+	}
+
+	/**
+	 * Videos from a list response; empty when the read failed.
+	 *
+	 * @param mixed $response Response from the videos list.
+	 * @return array
+	 */
+	private static function videos_from( $response ) {
 		if ( ! ( $response instanceof \WP_REST_Response ) || $response->is_error() ) {
 			return array();
 		}
 
-		$response_data = $response->get_data();
-		$videos        = is_array( $response_data ) && isset( $response_data['data'] ) ? $response_data['data'] : array();
+		$data   = $response->get_data();
+		$videos = is_array( $data ) && isset( $data['data'] ) ? $data['data'] : array();
 
 		return is_array( $videos ) && ( array() === $videos || wp_is_numeric_array( $videos ) ) ? $videos : array();
+	}
+
+	/**
+	 * Read the videos list from the controller, with the route's defaults and checks.
+	 *
+	 * @param array $params Query params.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	private static function read_videos( $params ) {
+		try {
+			$resolver   = new \VSFW\Dependency_Resolver( \VSFW\Service_Container::instance() );
+			$class      = \VSFW\REST_API\V1\Videos_Controller::class;
+			$controller = ( new \ReflectionClass( $class ) )->newInstanceArgs( $resolver->resolve_dependencies( $class ) );
+			$args       = $controller->get_collection_params();
+
+			$request = new \WP_REST_Request( 'GET', '/vsfw/v1/videos' );
+			$request->set_query_params( $params );
+			$request->set_attributes( array( 'args' => $args ) );
+
+			$defaults = array();
+			foreach ( $args as $name => $arg ) {
+				if ( is_array( $arg ) && array_key_exists( 'default', $arg ) ) {
+					$defaults[ $name ] = $arg['default'];
+				}
+			}
+			$request->set_default_params( $defaults );
+
+			$valid = $request->has_valid_params();
+			if ( is_wp_error( $valid ) ) {
+				return $valid;
+			}
+
+			$sanitized = $request->sanitize_params();
+			if ( is_wp_error( $sanitized ) ) {
+				return $sanitized;
+			}
+
+			return rest_ensure_response( $controller->get_items( $request ) );
+		} catch ( \Throwable $e ) {
+			return new \WP_Error( 'vsfw_feed_read_failed', $e->getMessage() );
+		}
 	}
 
 	/**
